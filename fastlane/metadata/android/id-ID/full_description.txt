@@ -1,1 +1,3 @@
-QuranKu adalah aplikasi membaca Al-Qur'an yang ringan, privat, dan offline-first. Nikmati mushaf ayat-per-ayat, terjemahan Indonesia, bookmark, pencarian, audio murottal, jadwal azan, serta kompas kiblat dengan arah mata angin dalam antarmuka modern berbahasa Indonesia.
+QuranKu adalah aplikasi Al-Qur'an digital luring (offline-first) berbahasa Indonesia dengan palet Putih Murni dan Hijau Zamrud yang tenang, bebas iklan, dan tanpa pelacak.
+
+Dilengkapi 114 surah dan 6.236 ayat Rasm Utsmani, terjemahan Indonesia beserta catatan kaki, jadwal sholat 518 kota dan kompas kiblat 8 penjuru presisi, dzikir pagi-petang dan tasbih digital haptik, 99 Asmaul Husna, audio murottal 5 qari internasional, pencarian suara, kajian tematik, kajian Quran dan Sains, target tilawah harian, serta ekspor-impor cadangan JSON.

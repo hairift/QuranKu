@@ -6,31 +6,35 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Ragam huruf aplikasi: sans-serif bersih untuk antarmuka, serif klasik untuk kaligrafi Arab. */
+/** Ragam huruf aplikasi: sans-serif modern untuk antarmuka, serif klasik untuk kaligrafi Arab. */
 val KeluargaHurufUtama = FontFamily.SansSerif
 val KeluargaHurufArab = FontFamily.Serif
 
-/** Skala tipografi Material 3 yang disetel agar proporsional, jelas, dan mudah dibaca. */
+/** Gaya angka tabular agar jam sholat, sudut derajat, dan penghitung sejajar rapi. */
+val GayaAngkaTabular = TextStyle(fontFeatureSettings = "tnum")
+
+/** Skala tipografi Material 3 dengan ritme baca jernih, tanpa pelacakan huruf kapital berlebihan. */
 val TipografiQuranKu = Typography(
     displaySmall = TextStyle(
         fontFamily = KeluargaHurufUtama,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.4).sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = KeluargaHurufUtama,
         fontWeight = FontWeight.Bold,
-        fontSize = 25.sp,
-        lineHeight = 31.sp,
-        letterSpacing = (-0.3).sp,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.25).sp,
     ),
     headlineSmall = TextStyle(
         fontFamily = KeluargaHurufUtama,
         fontWeight = FontWeight.Bold,
-        fontSize = 21.sp,
-        lineHeight = 27.sp,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.15).sp,
     ),
     titleLarge = TextStyle(
         fontFamily = KeluargaHurufUtama,
@@ -59,13 +63,13 @@ val TipografiQuranKu = Typography(
     bodyMedium = TextStyle(
         fontFamily = KeluargaHurufUtama,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.8.sp,
+        fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
     bodySmall = TextStyle(
         fontFamily = KeluargaHurufUtama,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.2.sp,
+        fontSize = 12.5.sp,
         lineHeight = 17.sp,
     ),
     labelLarge = TextStyle(
@@ -82,9 +86,9 @@ val TipografiQuranKu = Typography(
     ),
     labelSmall = TextStyle(
         fontFamily = KeluargaHurufUtama,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.5.sp,
         lineHeight = 15.sp,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.sp,
     ),
 )

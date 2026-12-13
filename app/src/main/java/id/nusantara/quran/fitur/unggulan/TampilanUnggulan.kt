@@ -2,6 +2,7 @@ package id.nusantara.quran.fitur.unggulan
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +30,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.nusantara.quran.R
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 
 /**
  * Bacaan unggulan: surah dan ayat yang dianjurkan pada waktu tertentu
@@ -49,9 +50,14 @@ fun TampilanUnggulan(
 ) {
     val daftar by model.daftar.collectAsState()
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onKembali) {
@@ -71,13 +77,14 @@ fun TampilanUnggulan(
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             items(daftar, key = { it.id }) { bacaan ->
-                Card(
+                Surface(
                     Modifier
                         .fillMaxWidth()
                         .padding(vertical = 6.dp)
+                        .clip(RoundedCornerShape(18.dp))
                         .clickable { bukaAyat(bacaan.surah, if (bacaan.ayat > 0) bacaan.ayat else 1) },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(18.dp)) {
@@ -90,7 +97,7 @@ fun TampilanUnggulan(
                                 )
                                 Text(
                                     "${bacaan.surah}",
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
@@ -101,7 +108,7 @@ fun TampilanUnggulan(
                             )
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                color = MaterialTheme.colorScheme.primaryContainer,
                             ) {
                                 Row(
                                     Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -110,13 +117,13 @@ fun TampilanUnggulan(
                                     Icon(
                                         Icons.Rounded.Schedule,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.secondary,
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(14.dp),
                                     )
                                     Text(
                                         bacaan.rekomendasi,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(start = 4.dp),
                                     )
                                 }

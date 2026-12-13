@@ -64,8 +64,8 @@ class ModelTampilanBeranda @Inject constructor(
     val riwayatTerakhir: StateFlow<List<EntitasRiwayat>> =
         repositoriQuran.riwayat(3).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Jumlah ayat yang dibaca pada hari ini (berdasarkan catatan riwayat hari ini). */
-    val bacaanHariIni: StateFlow<Int> = repositoriQuran.riwayat(200)
+    /** Jumlah ayat berbeda yang dibaca hari ini. */
+    val bacaanHariIni: StateFlow<Int> = repositoriQuran.riwayat(1000)
         .map { daftar ->
             val awalHari = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, 0)
@@ -94,7 +94,6 @@ class ModelTampilanBeranda @Inject constructor(
         viewModelScope.launch {
             _unggulan.value = sumber.daftarUnggulan().take(6)
         }
-        // Muat jadwal lalu segarkan hitung mundur setiap menit.
         viewModelScope.launch {
             pengaturan.idKota.collect { idKota ->
                 val jadwal = repositoriSholat.jadwalHariIni(idKota)

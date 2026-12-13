@@ -1,31 +1,23 @@
-# Matriks Paritas Fitur QuranKu
+# Matriks Paritas Fitur QuranKu v1.4.0
 
-Dokumen ini mencatat status fitur yang sudah aktif dan teruji pada aplikasi QuranKu versi **1.3.0**.
+Dokumen ini mencatat status fitur yang sudah aktif dan teruji pada aplikasi **QuranKu versi 1.4.0 (kode versi 5)**.
 
-| Kelompok Fitur | Status QuranKu | Catatan Implementasi |
-|---|---|---|
-| Mushaf ayat-per-ayat | Aktif | Membaca 6.236 ayat lokal, Arab, terjemahan, ukuran font, mode fokus Arab, salin & bagikan |
-| Indeks 30 Juz & Filter Wahyu | Aktif | Tab Daftar Surah & 30 Juz, filter Semua/Makkiyah/Madaniyah, navigasi surah sebelum/berikutnya |
-| Catatan Kaki Terjemahan | Aktif | Dialog rincian catatan kaki terjemahan Kemenag per ayat di layar Mushaf |
-| Audio per Ayat & Murottal Surah | Aktif | Servis latar Media3 `MediaSessionService`, pemutaran per surah dan per ayat dari Mushaf |
-| Terjemahan Indonesia | Aktif | Bundel lokal QuranEnc/Kemenag 114 surah (6.236 ayat) |
-| Pencarian Arab/Terjemahan | Aktif | Pencarian lokal instan + chip kata kunci populer |
-| Pencarian Suara | Aktif | `SpeechRecognizer` Bahasa Indonesia (`id-ID`) dengan izin `RECORD_AUDIO` runtime |
-| Ayat Hari Ini | Aktif | Kartu berlatar foto masjid luring, berganti harian secara deterministik, buka langsung di Mushaf |
-| Target Tilawah Harian | Aktif | Pelacak progres bacaan harian di Beranda dengan pilihan target 5, 10, 20, 30, atau 50 ayat |
-| 99 Asmaul Husna | Aktif | Bundel `asmaul_husna.json` lengkap 99 nama Allah, pencarian, dialog tadabbur, dan salin |
-| Dzikir & Tasbih Digital | Aktif | Bundel `dzikir.json` (Dzikir Pagi, Petang, Setelah Sholat) + Tasbih Digital dengan getar haptik |
-| Fitur Disarankan | Aktif | Baris pintasan geser dengan ukuran kartu seragam ke 10 fitur utama |
-| Riwayat Bacaan | Aktif | Tercatat otomatis dari Mushaf (Room), pratinjau Beranda, hapus per butir atau bersihkan semua |
-| Bacaan Unggulan | Aktif | 12 bacaan anjuran waktu terbaik dari bundel `unggulan.json` |
-| Quran & Sains | Aktif | 18 fenomena ilmiah beserta ayat rujukan dari bundel `sains.json` |
-| Penjelajah Topik | Aktif | 8 kategori + 8 suasana hati dari bundel `topik.json`, tiga tingkat navigasi |
-| Kajian Tematik | Aktif | Kategori dan konten kajian tematik lokal (`tematik.json`) |
-| Jadwal Sholat & Imsakiyah | Aktif | 7 waktu (Imsak, Subuh, Terbit, Dzuhur, Ashar, Maghrib, Isya) via API MyQuran & `kota.json`, alarm azan |
-| Kompas Kiblat Nusantara | Aktif | Sensor rotasi, piringan 8 arah mata angin Nusantara, jarum kiblat emas, lencana Ka'bah, jarak km ke Makkah |
-| Bookmark | Aktif | Penyimpanan Room Database, pratinjau ayat, lompat ke Mushaf, ekspor-impor JSON |
-| Pembersihan Penyimpanan | Aktif | Hitung dan bersihkan cache dari layar Saya |
-| Ekspor & Impor Data | Aktif | Cadangan JSON (pengaturan + bookmark + riwayat) via Storage Access Framework |
-| Tentang Kami, Rating & Donasi | Aktif | Profil pengembang, sumber data, lisensi, berbagi aplikasi, dan tautan dukungan |
-| Pengingat Ayat Harian | Aktif | Worker `WorkManager` harian dengan notifikasi ayat pada jam pilihan pengguna |
-| Multi-bahasa Sumber Daya | Aktif | Dukungan string dasar Indonesia (`values`), Inggris (`values-en`), dan Arab (`values-ar`) |
+| Modul & Fitur | Lokasi Implementasi | Status v1.4.0 |
+| :--- | :--- | :--- |
+| Palet Putih Murni & Hijau Zamrud | `inti/ui/tema/Warna.kt`, `TemaNusantara.kt`, `Tipografi.kt` | Aktif & Teruji |
+| Aset Vektor & Angka Tabular (`tnum`) | `res/drawable/ic_*.xml`, `Tipografi.kt` | Aktif & Teruji |
+| Beranda Ibadah & Target Tilawah | `fitur/beranda/TampilanBeranda.kt`, `ModelTampilanBeranda.kt` | Aktif & Teruji |
+| Daftar 114 Surah, 30 Juz & Pencarian Surah | `fitur/mushaf/TampilanMushaf.kt`, `ModelTampilanMushaf.kt` | Aktif & Teruji |
+| Pembaca 6.236 Ayat, Terjemahan & Catatan Kaki | `fitur/mushaf/TampilanMushaf.kt`, `PemutarAyat.kt` | Aktif & Teruji |
+| Navigasi Lintas Layar & BackHandler | `inti/navigasi/GrafNavigasi.kt`, `TampilanMushaf.kt` | Aktif & Teruji |
+| Kompas Kiblat 8 Penjuru & 518 Kota | `fitur/nusantara/TampilanNusantara.kt`, `inti/util/KompasKiblat.kt` | Aktif & Teruji |
+| Jadwal Sholat 7 Waktu & Pengingat Azan | `fitur/sholat/PenghitungJadwalSholat.kt`, `PenerimaAzan.kt` | Aktif & Teruji |
+| Pemutar Audio Murottal 5 Qari (Media3) | `fitur/audio/LayananAudioQuran.kt`, `TampilanAudio.kt` | Aktif & Teruji |
+| Pencarian Teks & Suara Al-Qur'an | `fitur/pencarian/TampilanPencarian.kt`, `ModelTampilanPencarian.kt` | Aktif & Teruji |
+| Dzikir Harian & Tasbih Digital Haptik | `fitur/dzikir/TampilanDzikir.kt`, `data/dzikir/` | Aktif & Teruji |
+| 99 Asmaul Husna & Pencarian Nama | `fitur/asmaulhusna/TampilanAsmaulHusna.kt` | Aktif & Teruji |
+| Kajian Tematik, Jelajah Topik & Sains | `fitur/tematik/`, `fitur/topik/`, `fitur/sains/` | Aktif & Teruji |
+| Bacaan Unggulan & Riwayat Baca | `fitur/unggulan/`, `fitur/riwayat/` | Aktif & Teruji |
+| Bookmark, Catatan & Cadangan JSON Lengkap | `fitur/bookmark/`, `fitur/pengaturan/PengelolaCadangan.kt` | Aktif & Teruji |
+| Pengaturan Tipografi & Izin Android 13+ | `fitur/pengaturan/TampilanPengaturan.kt` | Aktif & Teruji |
+| Tentang QuranKu, Narasi & Tag Rilis | `fitur/tentang/TampilanTentang.kt` | Aktif & Teruji |

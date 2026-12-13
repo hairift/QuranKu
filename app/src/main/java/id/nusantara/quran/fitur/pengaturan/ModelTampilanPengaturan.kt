@@ -22,8 +22,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Model tampilan pengaturan: tema, pengingat ayat harian, penyimpanan,
- * serta ekspor dan impor cadangan data pengguna.
+ * Model tampilan pengaturan: tema, pengingat ayat harian, target tilawah,
+ * ukuran huruf mushaf, penyimpanan, serta ekspor dan impor cadangan data pengguna.
  */
 @HiltViewModel
 class ModelTampilanPengaturan @Inject constructor(
@@ -36,6 +36,9 @@ class ModelTampilanPengaturan @Inject constructor(
     val pengingatAyat = pengaturan.pengingatAyat.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     val jamPengingat = pengaturan.jamPengingatAyat.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 6)
     val namaKota = pengaturan.namaKota.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "Kota Jakarta")
+    val targetAyatHarian = pengaturan.targetAyatHarian.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 20)
+    val ukuranArab = pengaturan.ukuranArab.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 30)
+    val ukuranTerjemahan = pengaturan.ukuranTerjemahan.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 16)
 
     /** Ukuran cache saat ini dalam format siap tampil. */
     private val _ukuranCache = MutableStateFlow("Menghitung…")
@@ -53,6 +56,14 @@ class ModelTampilanPengaturan @Inject constructor(
     }
 
     fun aturTema(gelap: Boolean) = viewModelScope.launch { pengaturan.aturTemaGelap(gelap) }
+
+    fun aturTargetHarian(target: Int) = viewModelScope.launch {
+        pengaturan.aturTargetAyatHarian(target)
+    }
+
+    fun aturUkuranTeks(arab: Int, terjemahan: Int) = viewModelScope.launch {
+        pengaturan.aturUkuranTeks(arab, terjemahan)
+    }
 
     /** Menyalakan/mematikan pengingat ayat harian beserta pekerja latarnya. */
     fun alihkanPengingatAyat(aktif: Boolean) = viewModelScope.launch {

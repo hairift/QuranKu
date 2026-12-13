@@ -6,41 +6,42 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Skema warna terang bernuansa kertas mushaf gading dan zamrud Nusantara. */
+/** Skema warna terang berlandaskan Putih Murni (#FFFFFF) dan Hijau Zamrud (#0A6B4E). */
 private val SkemaTerang = lightColorScheme(
     primary = HijauZamrud,
-    onPrimary = PermukaanKertas,
-    primaryContainer = HijauZamrudMuda,
+    onPrimary = PutihMurni,
+    primaryContainer = HijauMintLembut,
     onPrimaryContainer = HijauZamrudTua,
-    secondary = EmasNusantara,
-    onSecondary = PermukaanKertas,
-    secondaryContainer = EmasLembut,
+    secondary = HijauZamrudCerah,
+    onSecondary = PutihMurni,
+    secondaryContainer = PutihMint,
     onSecondaryContainer = HijauZamrudTua,
-    tertiary = HijauZamrudTerang,
-    onTertiary = PermukaanKertas,
-    background = KremKertas,
+    tertiary = EmasSakral,
+    onTertiary = PutihMurni,
+    background = PutihMurni,
     onBackground = TintaUtama,
-    surface = PermukaanKertas,
+    surface = PutihPermukaan,
     onSurface = TintaUtama,
-    surfaceVariant = PermukaanKertasTeduh,
+    surfaceVariant = PutihMint,
     onSurfaceVariant = TintaRedup,
     surfaceTint = Color.Transparent,
-    outline = GarisKertas,
-    outlineVariant = GarisKertas,
+    outline = GarisHijauHalus,
+    outlineVariant = GarisHijauHalus,
+    error = MerahPeringatan,
 )
 
-/** Skema warna gelap bernuansa malam zamrud teduh yang nyaman di mata. */
+/** Skema warna gelap bernuansa malam hutan zamrud yang nyaman dan bebas silau. */
 private val SkemaGelap = darkColorScheme(
     primary = HijauMalam,
     onPrimary = HijauLatarMalam,
     primaryContainer = HijauZamrudTua,
     onPrimaryContainer = HijauMalam,
-    secondary = EmasTerang,
-    onSecondary = HijauLatarMalam,
+    secondary = HijauZamrudCerah,
+    onSecondary = PutihMurni,
     secondaryContainer = PermukaanMalamNaik,
-    onSecondaryContainer = EmasTerang,
-    tertiary = HijauZamrudTerang,
-    onTertiary = TintaMalam,
+    onSecondaryContainer = TintaMalam,
+    tertiary = EmasTerang,
+    onTertiary = HijauLatarMalam,
     background = HijauLatarMalam,
     onBackground = TintaMalam,
     surface = PermukaanMalam,
@@ -52,7 +53,7 @@ private val SkemaGelap = darkColorScheme(
     outlineVariant = GarisMalam,
 )
 
-/** Tema utama QuranKu dengan sistem warna dan tipografi Material 3. */
+/** Tema utama QuranKu dengan sistem warna Putih-Hijau dan tipografi Material 3. */
 @Composable
 fun TemaNusantara(gelap: Boolean, isi: @Composable () -> Unit) {
     MaterialTheme(

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bingkai nomor ayat berbentuk bintang segi delapan Islami (Rub el Hizb) -->
+<!-- Bingkai nomor ayat berbentuk bintang segi delapan Islami bernuansa putih murni dan hijau zamrud -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="44dp"
     android:height="44dp"
@@ -8,23 +8,22 @@
 
     <!-- Persegi pertama diputar 45 derajat -->
     <path
-        android:fillColor="#180B5D4C"
+        android:fillColor="#120A6B4E"
         android:pathData="M22,3 L41,22 L22,41 L3,22 Z"
-        android:strokeWidth="1.6"
-        android:strokeColor="#0B5D4C" />
+        android:strokeWidth="1.5"
+        android:strokeColor="#0A6B4E" />
 
     <!-- Persegi kedua tegak lurus -->
     <path
-        android:fillColor="#22C8A951"
+        android:fillColor="#12158965"
         android:pathData="M8,8h28v28h-28z"
-        android:strokeWidth="1.6"
-        android:strokeColor="#B8892E" />
+        android:strokeWidth="1.4"
+        android:strokeColor="#158965" />
 
-    <!-- Lingkaran dalam tempat angka berada -->
+    <!-- Lingkaran putih murni di tengah sebagai wadah angka -->
     <path
-        android:fillColor="#FAF7F0"
-        android:pathData="M22,22m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0"
-        android:strokeWidth="1"
-        android:strokeColor="#66B8892E" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,22m-11.5,0a11.5,11.5 0,1 1,23 0a11.5,11.5 0,1 1,-23 0"
+        android:strokeWidth="1.1"
+        android:strokeColor="#880A6B4E" />
 </vector>
-

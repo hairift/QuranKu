@@ -21,14 +21,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -41,6 +43,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -57,14 +61,15 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.nusantara.quran.R
 import id.nusantara.quran.inti.ui.tema.EmasTerang
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 import id.nusantara.quran.inti.ui.tema.HijauZamrud
 import id.nusantara.quran.inti.ui.tema.HijauZamrudTua
 import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
 import java.util.Locale
 
 /**
- * Layar murottal: pilih 5 qari dunia, kendalikan pemutaran latar belakang,
- * serta cari dan putar surah pilihan secara berurutan per ayat.
+ * Layar murottal: pilih 5 qari internasional, kendalikan pemutaran latar belakang,
+ * pantau status buffering atau kendala koneksi, serta cari surah secara instan.
  */
 @Composable
 fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hiltViewModel()) {
@@ -79,25 +84,31 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
     val surahTampil = remember(daftarSurah, kataCari) {
         if (kataCari.isBlank()) daftarSurah
         else {
-            val k = kataCari.trim().lowercase()
+            val k = kataCari.trim().lowercase().replace("'", "").replace("`", "").replace("’", "")
             daftarSurah.filter {
-                it.namaLatin.lowercase().contains(k) ||
+                val nama = it.namaLatin.lowercase().replace("'", "").replace("`", "").replace("’", "")
+                nama.contains(k) ||
                     it.arti.lowercase().contains(k) ||
                     it.nomor.toString() == k
             }
         }
     }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(18.dp))
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
+        Spacer(Modifier.height(16.dp))
         Text("Murottal Al-Quran", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Dengarkan lantunan ayat pilihan dengan layanan pemutar latar belakang",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp),
         )
 
-        // Pilihan qari.
         LazyRow(
             Modifier.padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -116,10 +127,9 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
             }
         }
 
-        // Panel kendali pemutar utama bernuansa zamrud-emas.
         Card(
             Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(22.dp),
         ) {
             Box(
                 Modifier
@@ -131,15 +141,23 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color.White.copy(alpha = 0.14f),
+                            color = Color.White.copy(alpha = 0.16f),
                             modifier = Modifier.size(42.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Rounded.GraphicEq,
-                                    contentDescription = null,
-                                    tint = EmasTerang,
-                                )
+                                if (keadaan.sedangMemuat) {
+                                    CircularProgressIndicator(
+                                        color = Color.White,
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                } else {
+                                    Icon(
+                                        Icons.Rounded.GraphicEq,
+                                        contentDescription = null,
+                                        tint = EmasTerang,
+                                    )
+                                }
                             }
                         }
                         Column(Modifier.padding(start = 12.dp).weight(1f)) {
@@ -164,22 +182,22 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
                             if (keadaan.durasiMilis > 0) model.geserKe((pecahan * keadaan.durasiMilis).toLong())
                         },
                         colors = SliderDefaults.colors(
-                            thumbColor = EmasTerang,
-                            activeTrackColor = EmasTerang,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.25f),
+                            thumbColor = Color.White,
+                            activeTrackColor = Color.White,
+                            inactiveTrackColor = Color.White.copy(alpha = 0.28f),
                         ),
                         modifier = Modifier.padding(top = 8.dp),
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(
                             formatMilis(keadaan.posisiMilis),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.labelSmall.merge(GayaAngkaTabular),
+                            color = Color.White.copy(alpha = 0.85f),
                         )
                         Text(
                             formatMilis(keadaan.durasiMilis),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.labelSmall.merge(GayaAngkaTabular),
+                            color = Color.White.copy(alpha = 0.85f),
                         )
                     }
                     Row(
@@ -199,7 +217,7 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
                             onClick = { model.putarAtauJeda() },
                             modifier = Modifier.padding(horizontal = 16.dp).size(52.dp),
                             colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = EmasTerang,
+                                containerColor = Color.White,
                                 contentColor = HijauZamrudTua,
                             ),
                         ) {
@@ -222,15 +240,21 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
             }
         }
 
-        // Pencarian dan daftar surah untuk diputar.
         OutlinedTextField(
             value = kataCari,
             onValueChange = { kataCari = it },
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            trailingIcon = {
+                if (kataCari.isNotEmpty()) {
+                    IconButton(onClick = { kataCari = "" }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Bersihkan teks")
+                    }
+                }
+            },
             placeholder = { Text("Cari surah untuk diputar…") },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(14.dp),
         )
 
         LazyColumn(
@@ -238,13 +262,19 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(surahTampil, key = { it.nomor }) { surah ->
-                Card(
+                val aktif = keadaan.surahAktifNomor == surah.nomor
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable { model.putarSurah(surah, idQari) },
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (aktif) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                    else MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(
+                        if (aktif) 1.5.dp else 1.dp,
+                        if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    ),
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -258,14 +288,14 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
                             )
                             Text(
                                 "${surah.nomor}",
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(surah.namaLatin, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "${surah.arti} · ${surah.jumlahAyat} ayat",
+                                "${surah.arti}, ${surah.jumlahAyat} ayat",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -279,14 +309,16 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
                         )
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = if (aktif) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(36.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Rounded.PlayArrow,
+                                    if (aktif && keadaan.sedangMemutar) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                     contentDescription = "Putar ${surah.namaLatin}",
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = if (aktif) MaterialTheme.colorScheme.onPrimary
+                                    else MaterialTheme.colorScheme.primary,
                                 )
                             }
                         }
@@ -294,6 +326,17 @@ fun TampilanAudio(modifier: Modifier = Modifier, model: ModelTampilanAudio = hil
                 }
             }
         }
+    }
+
+    keadaan.pesanKesalahan?.let { pesan ->
+        AlertDialog(
+            onDismissRequest = { model.tutupKesalahan() },
+            title = { Text("Kendala Pemutaran Audio") },
+            text = { Text(pesan) },
+            confirmButton = {
+                TextButton(onClick = { model.tutupKesalahan() }) { Text("Mengerti") }
+            },
+        )
     }
 }
 

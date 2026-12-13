@@ -2,6 +2,7 @@ package id.nusantara.quran.fitur.sains
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +22,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,7 +48,7 @@ import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
 
 /**
  * Quran & Sains: 18 fenomena ilmiah yang disebutkan Al-Quran beserta
- * ayat rujukannya. Menyentuh rujukan membuka ayat di Mushaf.
+ * ayat rujukannya dalam tampilan putih-hijau bersih.
  */
 @Composable
 fun TampilanSains(
@@ -61,9 +61,14 @@ fun TampilanSains(
     var terbuka by remember { mutableStateOf<String?>(null) }
     val cacheAyat = remember { mutableStateMapOf<Pair<Int, Int>, ModelAyat?>() }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onKembali) {
@@ -85,38 +90,36 @@ fun TampilanSains(
         ) {
             items(daftar, key = { it.judul }) { butir ->
                 val sedangTerbuka = terbuka == butir.judul
-                Card(
+                Surface(
                     Modifier
                         .fillMaxWidth()
                         .padding(vertical = 6.dp)
+                        .clip(RoundedCornerShape(18.dp))
                         .clickable { terbuka = if (sedangTerbuka) null else butir.judul },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(
-                        1.dp,
+                        if (sedangTerbuka) 1.5.dp else 1.dp,
                         if (sedangTerbuka) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     ),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(38.dp),
+                            Box(
+                                modifier = Modifier.size(36.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Rounded.Science,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
+                                Icon(
+                                    Icons.Rounded.Science,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
                             }
                             Text(
                                 butir.judul,
                                 style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.weight(1f).padding(start = 12.dp),
+                                modifier = Modifier.weight(1f).padding(start = 10.dp),
                             )
                             Icon(
                                 if (sedangTerbuka) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
@@ -137,7 +140,7 @@ fun TampilanSains(
                                 Text(
                                     "Ayat Terkait (Ketuk untuk membuka di Mushaf)",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(vertical = 8.dp),
                                 )
                                 butir.rujukan.forEach { (surah, ayat) ->
@@ -151,13 +154,14 @@ fun TampilanSains(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 4.dp)
+                                            .clip(RoundedCornerShape(14.dp))
                                             .clickable { bukaAyat(surah, ayat) },
                                         shape = RoundedCornerShape(14.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
                                     ) {
                                         Column(Modifier.padding(12.dp)) {
                                             Text(
-                                                "QS. ${model.namaSurah(surah)}: $ayat",
+                                                "QS. ${model.namaSurah(surah)} Ayat $ayat",
                                                 style = MaterialTheme.typography.labelLarge,
                                                 color = MaterialTheme.colorScheme.primary,
                                             )

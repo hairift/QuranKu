@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -32,12 +34,14 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -66,6 +70,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -81,6 +86,7 @@ import id.nusantara.quran.R
 import id.nusantara.quran.domain.model.ModelAyat
 import id.nusantara.quran.domain.model.ModelSurah
 import id.nusantara.quran.inti.ui.tema.EmasTerang
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 import id.nusantara.quran.inti.ui.tema.HijauZamrud
 import id.nusantara.quran.inti.ui.tema.HijauZamrudTua
 import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
@@ -88,8 +94,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Layar mushaf: direktori 114 surah dan 30 juz, serta pembaca ayat-per-ayat
- * dengan bingkai nomor Rub el Hizb, mode fokus Arab, audio per ayat,
- * catatan kaki Kemenag, salin/bagikan ayat, dan pinch-to-zoom.
+ * di atas kanvas putih bersih dengan bingkai nomor Rub el Hizb, mode fokus Arab,
+ * audio per ayat, catatan kaki Kemenag, salin/bagikan ayat, dan pinch-to-zoom.
  */
 @Composable
 fun TampilanMushaf(
@@ -102,8 +108,7 @@ fun TampilanMushaf(
     val surahAktif by model.surahAktif.collectAsState()
     var ayatTertunda by remember { mutableIntStateOf(0) }
 
-    // Buka langsung surah tertentu bila datang dari pencarian/bookmark/tematik/beranda.
-    LaunchedEffect(surahTujuan) {
+    LaunchedEffect(surahTujuan, ayatTujuan) {
         if (surahTujuan in 1..114) {
             ayatTertunda = ayatTujuan
             model.bukaSurah(surahTujuan)
@@ -122,6 +127,9 @@ fun TampilanMushaf(
             },
         )
     } else {
+        BackHandler {
+            model.tutupSurah()
+        }
         PembacaAyat(
             modifier = modifier,
             surah = terpilih,
@@ -145,13 +153,19 @@ private fun DaftarSurah(
     var kata by remember { mutableStateOf("") }
     var filterAktif by remember { mutableStateOf("Semua") }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(18.dp))
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
+        Spacer(Modifier.height(16.dp))
         Text("Mushaf Al-Quran", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "114 surah · 30 juz · Rasm Utsmani & terjemahan resmi Indonesia",
+            "114 surah dan 30 juz Rasm Utsmani beserta terjemahan Indonesia",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp),
         )
 
         OutlinedTextField(
@@ -159,12 +173,18 @@ private fun DaftarSurah(
             onValueChange = { kata = it },
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Cari surah") },
+            trailingIcon = {
+                if (kata.isNotEmpty()) {
+                    IconButton(onClick = { kata = "" }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Bersihkan pencarian")
+                    }
+                }
+            },
             placeholder = { Text("Cari nama, arti, atau nomor surah…") },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(14.dp),
         )
 
-        // Baris chip filter: Semua, 30 Juz, Makkiyah, Madaniyah
         Row(
             Modifier.fillMaxWidth().padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -185,7 +205,7 @@ private fun DaftarSurah(
 
         if (sedangMemuat) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else if (filterAktif == "30 Juz") {
             LazyColumn(
@@ -193,12 +213,13 @@ private fun DaftarSurah(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(daftarJuz, key = { it.nomorJuz }) { info ->
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { onPilihJuz(info.nomorSurahAwal, info.nomorAyatAwal) },
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Row(
@@ -213,7 +234,7 @@ private fun DaftarSurah(
                                 )
                                 Text(
                                     "${info.nomorJuz}",
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
@@ -236,12 +257,23 @@ private fun DaftarSurah(
             }
         } else {
             val tampil = remember(daftar, kata, filterAktif) { model.cariSurah(kata, filterAktif) }
-            LazyColumn(
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(tampil, key = { it.nomor }) { surah ->
-                    BarisSurah(surah, onKlik = { model.bukaSurah(surah.nomor) })
+            if (tampil.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        "Surah tidak ditemukan untuk kata kunci \"$kata\".",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(tampil, key = { it.nomor }) { surah ->
+                        BarisSurah(surah, onKlik = { model.bukaSurah(surah.nomor) })
+                    }
                 }
             }
         }
@@ -251,10 +283,13 @@ private fun DaftarSurah(
 /** Satu baris surah seragam dengan bingkai Rub el Hizb dan kaligrafi Arab. */
 @Composable
 private fun BarisSurah(surah: ModelSurah, onKlik: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onKlik),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onKlik),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Row(
@@ -269,7 +304,7 @@ private fun BarisSurah(surah: ModelSurah, onKlik: () -> Unit) {
                 )
                 Text(
                     "${surah.nomor}",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -285,12 +320,12 @@ private fun BarisSurah(surah: ModelSurah, onKlik: () -> Unit) {
                             surah.tipe,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                         )
                     }
                 }
                 Text(
-                    "${surah.arti} · ${surah.jumlahAyat} ayat",
+                    "${surah.arti}, ${surah.jumlahAyat} ayat",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
@@ -322,6 +357,8 @@ private fun PembacaAyat(
     val ukuranArab by model.ukuranArab.collectAsState()
     val ukuranTerjemahan by model.ukuranTerjemahan.collectAsState()
     val tampilTerjemahan by model.tampilTerjemahan.collectAsState()
+    val ayatDiputarId by model.ayatDiputarId.collectAsState()
+    val pesanAudio by model.pesanAudio.collectAsState()
     val idBookmark = remember(bookmark) { bookmark.map { it.idAyatAwal }.toSet() }
 
     var tampilLompat by remember { mutableStateOf(false) }
@@ -329,16 +366,30 @@ private fun PembacaAyat(
     var ayatCatatanKaki by remember { mutableStateOf<ModelAyat?>(null) }
     val keadaanDaftar = rememberLazyListState()
 
-    // Gulir ke ayat tujuan dan catat posisi baca.
-    LaunchedEffect(ayat, ayatTujuan) {
-        if (ayat.isNotEmpty() && ayatTujuan > 0) {
-            val indeks = ayat.indexOfFirst { it.nomor == ayatTujuan }
-            if (indeks >= 0) keadaanDaftar.scrollToItem(indeks)
-            onGulirSelesai()
+    LaunchedEffect(pesanAudio) {
+        pesanAudio?.let { pesan ->
+            Toast.makeText(konteks, pesan, Toast.LENGTH_SHORT).show()
+            model.bersihkanPesanAudio()
         }
     }
+
+    // Gulir tepat ke ayat tujuan (indeks 0 adalah banner header surah) atau reset ke atas saat berganti surah.
+    LaunchedEffect(ayat, ayatTujuan) {
+        if (ayat.isNotEmpty()) {
+            if (ayatTujuan > 0) {
+                val indeks = ayat.indexOfFirst { it.nomor == ayatTujuan }
+                if (indeks >= 0) keadaanDaftar.scrollToItem(indeks + 1)
+                onGulirSelesai()
+            } else {
+                keadaanDaftar.scrollToItem(0)
+            }
+        }
+    }
+
+    // Catat posisi baca aktual dengan mengompensasi item header pada indeks 0.
     LaunchedEffect(keadaanDaftar.firstVisibleItemIndex, ayat) {
-        ayat.getOrNull(keadaanDaftar.firstVisibleItemIndex)?.let {
+        val indeksAyat = (keadaanDaftar.firstVisibleItemIndex - 1).coerceAtLeast(0)
+        ayat.getOrNull(indeksAyat)?.let {
             model.catatPosisiBaca(it.surah, it.nomor)
         }
     }
@@ -346,6 +397,7 @@ private fun PembacaAyat(
     Column(
         modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .pointerInput(ukuranArab) {
                 detectTransformGestures { _, _, zoom, _ ->
                     if (zoom != 1f) {
@@ -357,7 +409,6 @@ private fun PembacaAyat(
                 }
             },
     ) {
-        // Bilah atas pembaca surah
         Surface(color = MaterialTheme.colorScheme.surface) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
@@ -369,7 +420,7 @@ private fun PembacaAyat(
                 Column(Modifier.weight(1f)) {
                     Text("${surah.nomor}. ${surah.namaLatin}", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${surah.arti} · ${surah.jumlahAyat} ayat",
+                        "${surah.arti}, ${surah.jumlahAyat} ayat",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -377,7 +428,7 @@ private fun PembacaAyat(
                 IconButton(onClick = { model.alihkanTampilTerjemahan() }) {
                     Icon(
                         Icons.Rounded.Translate,
-                        contentDescription = "Alihkan tampilan terjemahan",
+                        contentDescription = if (tampilTerjemahan) "Sembunyikan terjemahan" else "Tampilkan terjemahan",
                         tint = if (tampilTerjemahan) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -394,18 +445,18 @@ private fun PembacaAyat(
 
         if (sedangMemuat) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else {
             LazyColumn(
                 state = keadaanDaftar,
+                modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Header Ornamen Surah & Basmalah
                 item {
                     Card(
-                        shape = RoundedCornerShape(22.dp),
+                        shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Box(
@@ -431,15 +482,15 @@ private fun PembacaAyat(
                                     modifier = Modifier.padding(top = 4.dp),
                                 )
                                 Text(
-                                    "${surah.tipe} · ${surah.jumlahAyat} Ayat",
+                                    "${surah.tipe}, ${surah.jumlahAyat} Ayat",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.8f),
+                                    color = Color.White.copy(alpha = 0.85f),
                                     modifier = Modifier.padding(top = 2.dp),
                                 )
                                 if (surah.nomor != 9 && surah.nomor != 1) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(vertical = 12.dp),
-                                        color = Color.White.copy(alpha = 0.2f),
+                                        color = Color.White.copy(alpha = 0.22f),
                                     )
                                     Text(
                                         "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
@@ -462,15 +513,9 @@ private fun PembacaAyat(
                         ukuranTerjemahan = ukuranTerjemahan,
                         tampilTerjemahan = tampilTerjemahan,
                         tersimpan = butir.id in idBookmark,
+                        sedangDiputar = ayatDiputarId == butir.id,
                         onBookmark = { model.alihkanBookmark(butir) },
-                        onPutarAudio = {
-                            model.putarAyat(surah, butir)
-                            Toast.makeText(
-                                konteks,
-                                "Memutar QS. ${surah.namaLatin}: ${butir.nomor}",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        },
+                        onPutarAudio = { model.putarAyat(surah, butir) },
                         onLihatCatatanKaki = { ayatCatatanKaki = butir },
                         onSalin = {
                             val teks = "${butir.arab}\n\n\"${butir.terjemahan}\"\n(QS. ${surah.namaLatin}: ${butir.nomor})"
@@ -489,7 +534,6 @@ private fun PembacaAyat(
                     )
                 }
 
-                // Navigasi surah sebelumnya & berikutnya di bagian bawah
                 item {
                     Row(
                         Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
@@ -502,7 +546,8 @@ private fun PembacaAyat(
                                 shape = RoundedCornerShape(14.dp),
                             ) {
                                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text("  Surah Sebelumnya")
+                                Spacer(Modifier.width(8.dp))
+                                Text("Sebelumnya")
                             }
                         }
                         if (surah.nomor < 114) {
@@ -511,7 +556,8 @@ private fun PembacaAyat(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(14.dp),
                             ) {
-                                Text("Surah Berikutnya  ")
+                                Text("Berikutnya")
+                                Spacer(Modifier.width(8.dp))
                                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                             }
                         }
@@ -540,7 +586,7 @@ private fun PembacaAyat(
     ayatCatatanKaki?.let { butir ->
         AlertDialog(
             onDismissRequest = { ayatCatatanKaki = null },
-            title = { Text("Catatan Kaki · QS. ${surah.namaLatin}: ${butir.nomor}") },
+            title = { Text("Catatan Kaki QS. ${surah.namaLatin}: ${butir.nomor}") },
             text = {
                 Text(
                     butir.catatanKaki.ifBlank { "Tidak ada catatan kaki tambahan pada ayat ini." },
@@ -554,7 +600,7 @@ private fun PembacaAyat(
     }
 }
 
-/** Kartu satu ayat dengan ornamen bintang segi delapan dan bilah aksi lengkap. */
+/** Kartu satu ayat di atas kertas putih murni dengan bingkai Rub el Hizb dan bilah aksi lengkap. */
 @Composable
 private fun KartuAyat(
     surah: ModelSurah,
@@ -563,18 +609,24 @@ private fun KartuAyat(
     ukuranTerjemahan: Int,
     tampilTerjemahan: Boolean,
     tersimpan: Boolean,
+    sedangDiputar: Boolean,
     onBookmark: () -> Unit,
     onPutarAudio: () -> Unit,
     onLihatCatatanKaki: () -> Unit,
     onSalin: () -> Unit,
     onBagikan: () -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = if (sedangDiputar) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            1.dp,
-            if (tersimpan) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
+            if (sedangDiputar || tersimpan) 1.5.dp else 1.dp,
+            when {
+                sedangDiputar -> MaterialTheme.colorScheme.primary
+                tersimpan -> MaterialTheme.colorScheme.tertiary
+                else -> MaterialTheme.colorScheme.outline
+            },
         ),
     ) {
         Column(Modifier.padding(18.dp)) {
@@ -587,13 +639,13 @@ private fun KartuAyat(
                     )
                     Text(
                         "${ayat.nomor}",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 Column(Modifier.padding(start = 10.dp).weight(1f)) {
                     Text(
-                        "${surah.namaLatin} : ${ayat.nomor}",
+                        "${surah.namaLatin} Ayat ${ayat.nomor}",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -605,8 +657,8 @@ private fun KartuAyat(
                 }
                 IconButton(onClick = onPutarAudio, modifier = Modifier.size(36.dp)) {
                     Icon(
-                        Icons.AutoMirrored.Rounded.VolumeUp,
-                        contentDescription = "Putar audio ayat",
+                        if (sedangDiputar) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
+                        contentDescription = if (sedangDiputar) "Hentikan audio" else "Putar audio ayat",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
@@ -616,7 +668,7 @@ private fun KartuAyat(
                         Icon(
                             Icons.Rounded.Info,
                             contentDescription = "Lihat catatan kaki",
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -641,7 +693,7 @@ private fun KartuAyat(
                     Icon(
                         if (tersimpan) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                         contentDescription = if (tersimpan) "Hapus bookmark" else "Simpan bookmark",
-                        tint = if (tersimpan) MaterialTheme.colorScheme.secondary
+                        tint = if (tersimpan) MaterialTheme.colorScheme.tertiary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -662,7 +714,7 @@ private fun KartuAyat(
             if (tampilTerjemahan) {
                 HorizontalDivider(
                     modifier = Modifier.padding(top = 12.dp, bottom = 10.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                    color = MaterialTheme.colorScheme.outline,
                 )
                 Text(
                     ayat.terjemahan,
@@ -720,7 +772,6 @@ private fun DialogLompat(
                 }
                 if (sasaran != null) {
                     val indeks = ayat.indexOf(sasaran)
-                    // +1 karena item pertama pada LazyColumn adalah banner header surah
                     cakupan.launch { keadaanDaftar.scrollToItem(indeks + 1) }
                 }
                 onTutup()

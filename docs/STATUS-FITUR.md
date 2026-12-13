@@ -1,41 +1,33 @@
-# Status Fitur QuranKu
+# Status Fitur & Peningkatan QuranKu
 
-## Sudah aktif di aplikasi (Versi 1.3.0)
+## Sudah Aktif dan Terverifikasi (Versi 1.4.0 / Kode Versi 5)
 
-- Build Kotlin/Compose dengan min SDK 24 dan target SDK 34 (debug dan release lolos lint vital tanpa peringatan kompilasi).
-- Navigasi bawah (Bottom Navigation Bar) dengan pembeda visual kontras tinggi antara tab aktif (kapsul zamrud + ikon isi putih + teks tebal) dan tab tidak aktif (ikon garis redup).
-- Sistem desain **Mushaf Nusantara** berpalet kertas krem gading hangat, zamrud tua, emas antik, serta permukaan kartu bersih tanpa efek kabur/abu-abu (`surfaceTint` nol) baik pada mode terang maupun mode gelap.
-- Seluruh ikon menggunakan aset vektor asli dan ilustrasi khusus (piringan kompas 8 mata angin Nusantara, jarum kiblat emas, Ka'bah Kiswah, bingkai ayat Rub el Hizb, kubah masjid, tasbih, dan kaligrafi Asmaul Husna) serta foto latar luring (`foto_masjid_banner.jpg` dan `foto_kaabah_banner.jpg`).
-- **Beranda**:
-  - Header identitas aplikasi dengan penanggalan Masehi Indonesia dan tombol lonceng pengingat harian.
-  - Kartu **Ayat Hari Ini** berlatar foto masjid luring yang berganti otomatis setiap hari dan dapat dibuka langsung ke ayatnya di Mushaf.
-  - Dua kartu status berukuran seragam (**Jadwal Berikutnya** dan **Arah Kiblat** lengkap dengan jarak kilometer ke Makkah dan mata angin).
-  - Kartu **Target Tilawah Harian** dengan bilah progres dan tombol ubah target harian (5, 10, 20, 30, atau 50 ayat/hari).
-  - Baris **Fitur Disarankan** dengan kartu berukuran seragam (108x110 dp) menuju Jadwal & Kiblat, Dzikir & Tasbih, 99 Asmaul Husna, Cari Ayat, Bacaan Unggulan, Quran & Sains, Penjelajah Topik, Kajian Tematik, Tersimpan, dan Riwayat Baca.
-  - Baris **Bacaan Unggulan** dengan kartu seragam (224x124 dp) untuk surah dan ayat pilihan.
-- **Mushaf Al-Qur'an**:
-  - Tab **Daftar Surah (114)** dan **Indeks 30 Juz** untuk melompat langsung ke awal juz mana pun.
-  - Chip penyaring cepat: **Semua (114)**, **Makkiyah**, dan **Madaniyah**, disertai kolom pencarian surah instan.
-  - Pembaca ayat-per-ayat dan mode mushaf 15 baris dengan *pinch-to-zoom* serta pengatur ukuran huruf Arab (22 sp - 42 sp).
-  - Tombol **Mode Fokus / Terjemahan** untuk menyembunyikan atau menampilkan terjemahan saat ingin fokus tilawah teks Arab.
-  - Tombol **Putar Audio per Ayat** (streaming EveryAyah sesuai qari pilihan), **Catatan Kaki Terjemahan Kemenag** (dialog penjelasan), **Salin Ayat**, **Bagikan Ayat**, dan **Simpan Bookmark**.
-  - Navigasi **Surah Sebelumnya** dan **Surah Berikutnya** di akhir surah.
-- **Kompas Kiblat & Jadwal Sholat**:
-  - Piringan kompas 8 arah mata angin Nusantara (`U`, `TL`, `T`, `TG`, `S`, `BD`, `B`, `BL`) dengan skala derajat per 5 derajat, jarum kiblat emas beranimasi halus, lencana Ka'bah pada sudut kiblat kota, indikator kesejajaran kiblat, serta informasi jarak kilometer ke Ka'bah (Makkah).
-  - Jadwal waktu harian lengkap 7 waktu (**Imsak**, **Subuh**, **Terbit**, **Dzuhur**, **Ashar**, **Maghrib**, dan **Isya**) per kota dari bundel `kota.json` dan API MyQuran, dilengkapi pengingat notifikasi azan via `AlarmManager`.
-- **99 Asmaul Husna**:
-  - Direktori lengkap 99 Asmaul Husna luring (`asmaul_husna.json`) dengan kaligrafi Arab, transliterasi Latin, arti bahasa Indonesia, pencarian instan, dialog tadabbur makna, serta tombol salin.
-- **Dzikir Pagi, Petang & Tasbih Digital**:
-  - Kumpulan bacaan **Dzikir Pagi**, **Dzikir Petang**, dan **Dzikir Setelah Sholat** (`dzikir.json`) dengan penghitung ketukan per bacaan, bilah progres, dan penjelasan keutamaan/dalil.
-  - **Tasbih Digital** mandiri dengan umpan balik getar (*haptic feedback*), pilihan target hitungan (33, 99, 100, 1000), dan pencatat putaran.
-- **Murottal Audio**:
-  - Pemutar latar belakang berbasis Media3 `MediaSessionService` dengan pilihan 4 qari internasional, pemilihan surah yang sedang diputar, dan daftar lompat cepat surah populer.
-- **Kajian & Penjelajahan Ayat**:
-  - **Pencarian Ayat** teks Arab/terjemahan dan pencarian suara (*SpeechRecognizer* bahasa Indonesia) dengan kata kunci populer.
-  - **Bookmark** tersimpan di Room Database dengan pratinjau teks ayat dan lompat langsung ke Mushaf.
-  - **Riwayat Bacaan** otomatis tercatat saat membaca mushaf.
-  - **Bacaan Unggulan**, **Quran & Sains** (18 fenomena ilmiah), **Penjelajah Topik** (berdasarkan kategori & suasana hati), dan **Kajian Tematik**.
-- **Pengaturan & Profil Saya**:
-  - Pengaturan tema terang/gelap, ukuran huruf Arab, pengingat ayat harian (`WorkManager`), cadangan Ekspor & Impor JSON via *Storage Access Framework*, pembersihan cache, Tentang Kami, Beri Rating, Bagikan Aplikasi, dan Donasi.
+Seluruh fitur utama berjalan secara luring penuh menggunakan antarmuka **100% Bahasa Indonesia** dan **0 emoji**, berstandar desain **Putih Murni (`#FFFFFF`) & Hijau Zamrud (`#0A6B4E`)**.
 
-Rincian status per modul dapat dilihat pada [matriks paritas fitur](PARITAS-FITUR.md).
+- **Sistem Desain Putih Murni & Hijau Zamrud (`TemaNusantara`)**
+  - Mengganti palet krem pucat lama menjadi permukaan utama Putih Murni (`#FFFFFF`), wadah lembut Putih Mint (`#F3F8F5` dan `#E6F4EE`), aksen primer Hijau Zamrud (`#0A6B4E`), dan zamrud dalam (`#054734`), dilengkapi aksen emas sakral terbatas di bawah 5% elemen dan mode gelap hijau hutan malam yang nyaman.
+  - Bilah status dan navigasi sistem diselaraskan otomatis menggunakan `WindowCompat` mengikuti mode terang maupun gelap.
+  - Angka jam sholat, hitungan tasbih, statistik progres, dan penomoran ayat menggunakan gaya angka tabular (`tnum`) agar tidak bergeser saat angka berubah.
+  - Penyeragaman vektor internal (`ic_kompas_piringan`, `ic_kompas_jarum_kiblat`, `ic_kaabah`, `ic_bingkai_ayat`, `ic_tasbih_butir`, `ic_asmaul_husna`, dan `ikon_nusantara`) dengan presisi label arah utara yang bersih dari tabrakan ikon segitiga utara.
+
+- **Navigasi & Arsitektur Multilayar**
+  - Empat tab utama: `Beranda`, `Mushaf`, `Audio`, dan `Saya` dengan penyorotan status aktif/pasif yang kontras.
+  - Pelacakan asal sub-layar (`asalSubLayar`) sehingga membuka *Jadwal Sholat & Kiblat* dari tab `Saya` atau dari `Beranda` akan mengembalikan pengguna tepat ke tab asalnya, sambil menyembunyikan bottom navigation saat layar fokus terbuka.
+  - Penanganan tombol kembali (*BackHandler*) pada `Mushaf`, `Kajian Tematik`, dan `Jelajah Topik` agar kembali satu tingkat ke daftar sebelum menutup fitur.
+
+- **Beranda Ibadah & Mushaf Al-Qur'an**
+  - Kartu *Ayat Hari Ini* dengan foto masjid lokal luring dan tombol lompat langsung ke nomor ayat tujuan (termasuk perbaikan posisi gulir `indeks + 1` dan pencatatan riwayat `firstVisibleItemIndex - 1`).
+  - Kartu *Terakhir Baca* & *Sholat Berikutnya* berdimensi sejajar simetris, pelacak **Target Tilawah Harian** dengan dialog ubah target dan progres hingga 1.000 entri harian.
+  - Daftar 114 surah (`surah_info.json` ternormalisasi tanpa aksen grave maupun salah ketik) dengan filter `Semua`, `30 Juz`, `Makkiyah`, dan `Madaniyah`.
+  - Pembaca 6.236 ayat Rasm Utsmani, terjemahan Indonesia, catatan kaki interaktif dalam modal sheet, salin dan bagikan ayat, mode fokus Arab, dan pemutar audio per ayat dengan umpan balik galat `Player.Listener`.
+
+- **Kompas Kiblat Presisi, Jadwal Sholat 518 Kota & Notifikasi**
+  - Kompas kiblat dengan perhitungan beda sudut bertanda (`bedaSudutBertanda`) agar piringan berputar halus mengikuti lintasan sudut terpendek tanpa melompati batas 360 derajat.
+  - Pemetaan koordinat otomatis dari 518 kota Nusantara (`koordinatDariKota`) plus opsi pelacakan lokasi perangkat (GPS/Jaringan terbaik), sehingga memilih kota langsung memperbarui sudut kiblat sekaligus jadwal sholat.
+  - Perbaikan ID notifikasi `PenerimaAzan` memakai nilai absolut (`abs(namaWaktu.hashCode()) % 1000`) dan pemeriksaan izin `POST_NOTIFICATIONS` saat pengingat Azan atau Ayat Harian diaktifkan di Android 13+.
+
+- **Pemutar Audio, Pencarian, Dzikir, Asmaul Husna, Kajian & Tentang Kami**
+  - Pemutar Murottal Media3 (`MediaSessionService`) untuk **5 qari internasional** (Misyari Rasyid Al-Afasy, Abdul Basit Abdus Samad, Abdurrahman As-Sudais, Sa'ud Asy-Syuraim, dan Ali Al-Hudzaifi) lengkap dengan status `sedangMemuat` dan penanganan kesalahan aliran.
+  - Pencarian ayat dibuka dengan kueri awal bersih (`""`), pengenalan suara Indonesia, dan penyaring topik populer.
+  - Dzikir Pagi, Petang, Seusai Sholat, Tasbih Digital haptik (33/99/100), 99 Asmaul Husna, 18 kajian *Quran & Sains*, *Kajian Tematik*, *Jelajah Topik*, *Bookmark* beserta pratinjau terjemahan ayat, *Riwayat Baca*, serta cadangan JSON terpadu (`tampilTerjemahan` dan `targetAyatHarian` ikut dicadangkan).
+  - Halaman **Tentang QuranKu** versi 1.4.0 dengan narasi misi aplikasi, tiga kelompok **Tag Informasi** (`FlowRow`), rincian pengembang dan repositori GitHub, transparansi izin perangkat, serta atribusi sumber data terbuka.

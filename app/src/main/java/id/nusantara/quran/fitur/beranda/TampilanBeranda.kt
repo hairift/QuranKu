@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,10 +27,11 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
@@ -42,6 +42,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +55,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,6 +76,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.nusantara.quran.R
 import id.nusantara.quran.inti.ui.tema.EmasTerang
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 import id.nusantara.quran.inti.ui.tema.HijauZamrud
 import id.nusantara.quran.inti.ui.tema.HijauZamrudTua
 import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
@@ -81,10 +84,22 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Data satu ubin pada grid menu utama beranda. */
+private sealed class IkonMenuBeranda {
+    data class Vektor(val ikon: ImageVector) : IkonMenuBeranda()
+    data class Aset(val lukisan: Painter) : IkonMenuBeranda()
+}
+
+private data class ButirMenuBeranda(
+    val ikon: IkonMenuBeranda,
+    val judul: String,
+    val onKlik: () -> Unit,
+)
+
 /**
- * Beranda QuranKu: header identitas, kartu Ayat Hari Ini berlatar ilustrasi masjid,
- * progres tilawah harian, lanjutkan membaca, hitung mundur waktu sholat,
- * pintasan fitur berskala seragam, bacaan unggulan, dan riwayat bacaan.
+ * Beranda utama QuranKu edisi Putih Murni dan Hijau Zamrud:
+ * header identitas & lokasi, kartu Ayat Hari Ini, ringkasan baca terakhir & waktu sholat,
+ * target tilawah harian, grid 4x2 layanan utama, bacaan unggulan, dan riwayat bacaan.
  */
 @Composable
 fun TampilanBeranda(
@@ -108,10 +123,11 @@ fun TampilanBeranda(
     val posisiBaca by model.posisiBaca.collectAsState()
     val sholatBerikutnya by model.sholatBerikutnya.collectAsState()
     val namaKota by model.namaKota.collectAsState()
-    val riwayatTerakhir by model.riwayatTerakhir.collectAsState()
     val unggulan by model.unggulan.collectAsState()
+    val riwayatTerakhir by model.riwayatTerakhir.collectAsState()
     val bacaanHariIni by model.bacaanHariIni.collectAsState()
     val targetHarian by model.targetHarian.collectAsState()
+
     var dialogTarget by remember { mutableStateOf(false) }
 
     val tanggalHariIni = remember {
@@ -121,10 +137,11 @@ fun TampilanBeranda(
     Column(
         modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
-        // Header Beranda: logo resmi QuranKu, salam, tanggal, dan pintasan cepat.
+        // Header atas: logo resmi, sapaan, serta pintasan cari & bookmark berlatar mint lembut.
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -132,33 +149,31 @@ fun TampilanBeranda(
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.size(46.dp),
+                modifier = Modifier.size(44.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Image(
                         painter = painterResource(R.drawable.quranku_icon_transparan),
                         contentDescription = "Logo QuranKu",
-                        modifier = Modifier.size(34.dp),
+                        modifier = Modifier.size(32.dp),
                     )
                 }
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(
                     "Assalamu'alaikum",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    "Ruang teduh untuk membaca",
+                    "QuranKu Nusantara",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 IconButton(onClick = bukaPencarian, modifier = Modifier.size(40.dp)) {
                     Icon(
@@ -171,45 +186,73 @@ fun TampilanBeranda(
             Spacer(Modifier.width(8.dp))
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 IconButton(onClick = bukaBookmark, modifier = Modifier.size(40.dp)) {
                     Icon(
                         Icons.Rounded.Bookmark,
                         contentDescription = "Koleksi bookmark",
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
         }
 
-        // Baris tanggal dan lokasi aktif.
+        // Baris metadata tanggal dan kota aktif tanpa tanda hubung berantai.
         Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Rounded.CalendarMonth,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(15.dp),
-            )
-            Text(
-                " $tanggalHariIni  ·  $namaKota",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Rounded.CalendarMonth,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(15.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    tanggalHariIni,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.clickable(onClick = bukaNusantara),
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.LocationOn,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        namaKota,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
         }
 
-        // Kartu utama Ayat Hari Ini dengan latar foto masjid offline & siluet vektor.
-        Spacer(Modifier.height(10.dp))
+        // Kartu utama Ayat Hari Ini dengan latar foto masjid luring dan gradien zamrud korporasi.
+        Spacer(Modifier.height(14.dp))
         Card(
             Modifier
                 .fillMaxWidth()
                 .clickable { ayatHarian?.let { bukaMushafDi(it.surah, it.nomor) } },
-            shape = RoundedCornerShape(24.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            shape = RoundedCornerShape(22.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
             Box(
                 Modifier
@@ -224,7 +267,7 @@ fun TampilanBeranda(
                     painter = painterResource(R.drawable.foto_masjid_banner),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    alpha = 0.16f,
+                    alpha = 0.14f,
                     modifier = Modifier.matchParentSize(),
                 )
                 Image(
@@ -233,10 +276,10 @@ fun TampilanBeranda(
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .width(200.dp)
-                        .height(110.dp),
+                        .width(190.dp)
+                        .height(104.dp),
                 )
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -244,17 +287,17 @@ fun TampilanBeranda(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color.White.copy(alpha = 0.14f),
+                            color = Color.White.copy(alpha = 0.16f),
                         ) {
                             Text(
-                                "AYAT HARI INI",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = EmasTerang,
+                                "Ayat Hari Ini",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             )
                         }
                         val rujukan = ayatHarian?.let {
-                            "QS. ${surahAyatHarian?.namaLatin ?: ""}: ${it.nomor}"
+                            "QS. ${surahAyatHarian?.namaLatin ?: ""} : ${it.nomor}"
                         } ?: ""
                         Text(
                             rujukan,
@@ -262,7 +305,7 @@ fun TampilanBeranda(
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         ayatHarian?.arab ?: "...",
                         color = Color.White,
@@ -272,47 +315,45 @@ fun TampilanBeranda(
                         textAlign = TextAlign.Right,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
                     Text(
                         ayatHarian?.terjemahan ?: "Memuat ayat pilihan hari ini…",
-                        color = Color.White.copy(alpha = 0.92f),
+                        color = Color.White.copy(alpha = 0.94f),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Buka ayat di Mushaf",
+                            "Buka di Mushaf",
                             color = EmasTerang,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelLarge,
                         )
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(Modifier.width(6.dp))
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
                             tint = EmasTerang,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(15.dp),
                         )
                     }
                 }
             }
         }
 
-        // Baris 2 kolom seragam: Lanjutkan Membaca & Menuju Waktu Sholat.
+        // Baris 2 kolom seragam (tinggi 106.dp): Terakhir Baca & Jadwal Sholat Berikutnya.
         Spacer(Modifier.height(12.dp))
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Kartu Lanjutkan Membaca (tinggi seragam 108.dp)
-            Card(
+            Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .height(108.dp)
+                    .height(106.dp)
+                    .clip(RoundedCornerShape(18.dp))
                     .clickable { bukaMushafDi(posisiBaca.first, posisiBaca.second) },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Column(
@@ -321,26 +362,18 @@ fun TampilanBeranda(
                 ) {
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(34.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.MenuBook,
-                                    contentDescription = "Lanjutkan membaca",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
+                        Icon(
+                            Icons.AutoMirrored.Rounded.MenuBook,
+                            contentDescription = "Lanjutkan membaca",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
                         Text(
-                            "TERAKHIR BACA",
-                            style = MaterialTheme.typography.labelSmall,
+                            "Terakhir Baca",
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -348,26 +381,27 @@ fun TampilanBeranda(
                         Text(
                             posisiBaca.third,
                             style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            "Ayat ${posisiBaca.second} · Ketuk lanjut",
-                            style = MaterialTheme.typography.bodySmall,
+                            "Ayat ${posisiBaca.second}",
+                            style = MaterialTheme.typography.bodySmall.merge(GayaAngkaTabular),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
 
-            // Kartu Waktu Sholat Berikutnya (tinggi seragam 108.dp)
-            Card(
+            Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .height(108.dp)
+                    .height(106.dp)
+                    .clip(RoundedCornerShape(18.dp))
                     .clickable(onClick = bukaNusantara),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 val infoSholat = sholatBerikutnya
@@ -377,34 +411,27 @@ fun TampilanBeranda(
                 ) {
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.size(34.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Rounded.Schedule,
-                                    contentDescription = "Jadwal sholat",
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
+                        Icon(
+                            Icons.Rounded.Schedule,
+                            contentDescription = "Jadwal sholat",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
                         Text(
-                            "SHOLAT & KIBLAT",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
+                            "Sholat Berikutnya",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     Column {
                         Text(
-                            if (infoSholat != null) "${infoSholat.first} · ${infoSholat.second}"
+                            if (infoSholat != null) "${infoSholat.first}  ${infoSholat.second}"
                             else "Jadwal Sholat",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.merge(GayaAngkaTabular),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -414,8 +441,8 @@ fun TampilanBeranda(
                             } else {
                                 namaKota
                             },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall.merge(GayaAngkaTabular),
+                            color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -424,17 +451,19 @@ fun TampilanBeranda(
             }
         }
 
-        // Kartu Target Tilawah Harian
+        // Strip Target Tilawah Harian dengan indikator target dan tombol ubah target.
         Spacer(Modifier.height(10.dp))
-        Card(
+        val targetTercapai = bacaanHariIni >= targetHarian
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
                 .clickable { dialogTarget = true },
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 11.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -447,47 +476,71 @@ fun TampilanBeranda(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),
                         )
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            "  Target Tilawah Hari Ini",
+                            "Target Tilawah Harian",
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
-                    Text(
-                        "$bacaanHariIni / $targetHarian ayat",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (targetTercapai) "$bacaanHariIni / $targetHarian (Tercapai)"
+                            else "$bacaanHariIni / $targetHarian ayat",
+                            style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            Icons.Rounded.Edit,
+                            contentDescription = "Ubah target harian",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { (bacaanHariIni.toFloat() / targetHarian.toFloat()).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
             }
         }
 
-        // Fitur Disarankan: seluruh kartu memiliki ukuran seragam (108.dp x 110.dp).
-        Spacer(Modifier.height(14.dp))
-        Text("Fitur Disarankan", style = MaterialTheme.typography.titleMedium)
-        LazyRow(
-            Modifier.padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            item { KartuDisarankanVektor(Icons.Rounded.Explore, "Sholat & Kiblat", bukaNusantara) }
-            item { KartuDisarankanLukis(painterResource(R.drawable.ic_tasbih_butir), "Dzikir & Tasbih", bukaDzikir) }
-            item { KartuDisarankanLukis(painterResource(R.drawable.ic_asmaul_husna), "Asmaul Husna", bukaAsmaulHusna) }
-            item { KartuDisarankanVektor(Icons.Rounded.WorkspacePremium, "Bacaan Unggulan", bukaUnggulan) }
-            item { KartuDisarankanVektor(Icons.Rounded.Science, "Quran & Sains", bukaSains) }
-            item { KartuDisarankanVektor(Icons.Rounded.Topic, "Penjelajah Topik", bukaTopik) }
-            item { KartuDisarankanVektor(Icons.Rounded.AutoStories, "Kajian Tematik", bukaTematik) }
-            item { KartuDisarankanVektor(Icons.Rounded.Mic, "Cari Suara", bukaPencarian) }
-            item { KartuDisarankanVektor(Icons.Rounded.History, "Riwayat Bacaan", bukaRiwayat) }
-            item { KartuDisarankanVektor(Icons.Rounded.GraphicEq, "Murottal Audio", bukaAudio) }
+        // Layanan Utama: Grid 4 kolom x 2 baris ukuran seragam penuh agar seluruh fitur tampak seketika.
+        Spacer(Modifier.height(18.dp))
+        Text("Layanan Utama", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(10.dp))
+
+        val daftarMenu = listOf(
+            ButirMenuBeranda(IkonMenuBeranda.Vektor(Icons.Rounded.Explore), "Sholat & Kiblat", bukaNusantara),
+            ButirMenuBeranda(IkonMenuBeranda.Aset(painterResource(R.drawable.ic_tasbih_butir)), "Dzikir & Tasbih", bukaDzikir),
+            ButirMenuBeranda(IkonMenuBeranda.Aset(painterResource(R.drawable.ic_asmaul_husna)), "Asmaul Husna", bukaAsmaulHusna),
+            ButirMenuBeranda(IkonMenuBeranda.Vektor(Icons.Rounded.Science), "Quran & Sains", bukaSains),
+            ButirMenuBeranda(IkonMenuBeranda.Vektor(Icons.Rounded.AutoStories), "Kajian Tematik", bukaTematik),
+            ButirMenuBeranda(IkonMenuBeranda.Vektor(Icons.Rounded.Topic), "Jelajah Topik", bukaTopik),
+            ButirMenuBeranda(IkonMenuBeranda.Vektor(Icons.Rounded.WorkspacePremium), "Bacaan Pilihan", bukaUnggulan),
+            ButirMenuBeranda(IkonMenuBeranda.Vektor(Icons.Rounded.History), "Riwayat Baca", bukaRiwayat),
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            daftarMenu.chunked(4).forEach { baris ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    baris.forEach { butir ->
+                        UbinMenuBeranda(
+                            butir = butir,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
         }
 
-        // Bacaan unggulan: seluruh kartu seragam 224.dp x 124.dp.
+        // Bacaan Pilihan: kartu horizontal berukuran seragam (228.dp x 122.dp).
         if (unggulan.isNotEmpty()) {
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -500,13 +553,14 @@ fun TampilanBeranda(
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(unggulan, key = { it.id }) { bacaan ->
-                    Card(
+                    Surface(
                         Modifier
-                            .width(224.dp)
-                            .height(124.dp)
+                            .width(228.dp)
+                            .height(122.dp)
+                            .clip(RoundedCornerShape(18.dp))
                             .clickable { bukaMushafDi(bacaan.surah, if (bacaan.ayat > 0) bacaan.ayat else 1) },
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Column(
@@ -515,12 +569,12 @@ fun TampilanBeranda(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                color = MaterialTheme.colorScheme.primaryContainer,
                             ) {
                                 Text(
                                     bacaan.rekomendasi,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -548,7 +602,7 @@ fun TampilanBeranda(
             }
         }
 
-        // Riwayat bacaan terakhir.
+        // Riwayat bacaan terakhir dengan pemisah garis tipis.
         if (riwayatTerakhir.isNotEmpty()) {
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -559,10 +613,10 @@ fun TampilanBeranda(
                 )
                 TextButton(onClick = bukaRiwayat) { Text("Lihat semua") }
             }
-            Card(
+            Surface(
                 Modifier.fillMaxWidth().padding(top = 4.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
@@ -574,20 +628,12 @@ fun TampilanBeranda(
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Rounded.History,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                }
-                            }
+                            Icon(
+                                Icons.Rounded.History,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(
                                     "QS. ${butir.namaSurah.ifBlank { butir.surah.toString() }}",
@@ -595,7 +641,7 @@ fun TampilanBeranda(
                                 )
                                 Text(
                                     "Ayat ${butir.ayat}",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall.merge(GayaAngkaTabular),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -609,7 +655,7 @@ fun TampilanBeranda(
                         if (indeks < riwayatTerakhir.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                                color = MaterialTheme.colorScheme.outline,
                             )
                         }
                     }
@@ -617,8 +663,8 @@ fun TampilanBeranda(
             }
         }
 
-        // Pintasan pencarian dan bookmark.
-        Spacer(Modifier.height(22.dp))
+        // Pintasan cepat pencarian & murottal tanpa spasi manual.
+        Spacer(Modifier.height(20.dp))
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -630,139 +676,113 @@ fun TampilanBeranda(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  Cari Ayat", style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.width(8.dp))
+                Text("Cari Ayat", style = MaterialTheme.typography.labelLarge)
             }
             OutlinedButton(
-                onClick = bukaBookmark,
+                onClick = bukaAudio,
                 modifier = Modifier.weight(1f).height(48.dp),
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
-                Icon(Icons.Rounded.Bookmark, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  Bookmark", style = MaterialTheme.typography.labelLarge)
+                Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Murottal", style = MaterialTheme.typography.labelLarge)
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
     }
 
     if (dialogTarget) {
+        var pilihan by remember(targetHarian) { mutableIntStateOf(targetHarian) }
+        val opsiTarget = listOf(5, 10, 20, 30, 50)
         AlertDialog(
             onDismissRequest = { dialogTarget = false },
-            title = { Text("Target Tilawah Harian") },
+            title = { Text("Atur Target Tilawah Harian") },
             text = {
                 Column {
                     Text(
-                        "Pilih target jumlah ayat yang ingin Anda baca setiap hari:",
+                        "Pilih target jumlah ayat yang ingin dibaca setiap hari:",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        listOf(10, 20, 50, 100).forEach { pilihan ->
+                        opsiTarget.forEach { nilai ->
                             FilterChip(
-                                selected = targetHarian == pilihan,
-                                onClick = {
-                                    model.ubahTargetHarian(pilihan)
-                                    dialogTarget = false
-                                },
-                                label = { Text("$pilihan") },
+                                selected = pilihan == nilai,
+                                onClick = { pilihan = nilai },
+                                label = { Text("$nilai") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                ),
                             )
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { dialogTarget = false }) { Text("Tutup") }
+                TextButton(onClick = {
+                    model.ubahTargetHarian(pilihan)
+                    dialogTarget = false
+                }) { Text("Simpan") }
+            },
+            dismissButton = {
+                TextButton(onClick = { dialogTarget = false }) { Text("Batal") }
             },
         )
     }
 }
 
-/** Kartu seragam berukuran 108x110 dp pada baris Fitur Disarankan (ikon ImageVector). */
+/** Ubin grid seragam berlatar mint lembut tanpa penumpukan border berlebihan. */
 @Composable
-private fun KartuDisarankanVektor(ikon: ImageVector, label: String, aksi: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .width(108.dp)
-            .height(110.dp)
-            .clickable(onClick = aksi),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+private fun UbinMenuBeranda(
+    butir: ButirMenuBeranda,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .height(92.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = butir.onKlik),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(
-            Modifier.fillMaxSize().padding(vertical = 12.dp, horizontal = 8.dp),
+            Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(40.dp),
+            Box(
+                modifier = Modifier.size(32.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        ikon,
-                        contentDescription = label,
+                when (val sumberIkon = butir.ikon) {
+                    is IkonMenuBeranda.Vektor -> Icon(
+                        imageVector = sumberIkon.ikon,
+                        contentDescription = butir.judul,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(24.dp),
+                    )
+                    is IkonMenuBeranda.Aset -> Image(
+                        painter = sumberIkon.lukisan,
+                        contentDescription = butir.judul,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
+            Spacer(Modifier.height(6.dp))
             Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
+                butir.judul,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-/** Kartu seragam berukuran 108x110 dp pada baris Fitur Disarankan (ikon Painter aset vektor). */
-@Composable
-private fun KartuDisarankanLukis(pelukis: Painter, label: String, aksi: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .width(108.dp)
-            .height(110.dp)
-            .clickable(onClick = aksi),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    ) {
-        Column(
-            Modifier.fillMaxSize().padding(vertical = 12.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(40.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = pelukis,
-                        contentDescription = label,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-            }
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                minLines = 2,
+                lineHeight = 14.sp,
                 overflow = TextOverflow.Ellipsis,
             )
         }

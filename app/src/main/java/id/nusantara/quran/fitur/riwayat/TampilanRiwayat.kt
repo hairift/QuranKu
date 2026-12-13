@@ -2,6 +2,7 @@ package id.nusantara.quran.fitur.riwayat
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,11 +22,10 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,18 +36,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.nusantara.quran.R
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
  * Riwayat bacaan: daftar ayat yang pernah dibuka, tercatat otomatis
- * dari Mushaf. Menyentuh kartu membuka kembali ayat tersebut.
+ * dari Mushaf di atas permukaan putih bersih.
  */
 @Composable
 fun TampilanRiwayat(
@@ -60,9 +62,14 @@ fun TampilanRiwayat(
     var tanyaBersihkan by remember { mutableStateOf(false) }
     val formatWaktu = remember { SimpleDateFormat("d MMM yyyy, HH:mm", Locale("id", "ID")) }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onKembali) {
@@ -91,7 +98,7 @@ fun TampilanRiwayat(
                 Icon(
                     Icons.Rounded.History,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(48.dp),
                 )
                 Text(
@@ -108,12 +115,13 @@ fun TampilanRiwayat(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(riwayat, key = { "${it.surah}:${it.ayat}" }) { butir ->
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { bukaAyat(butir.surah, butir.ayat) },
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Row(
@@ -128,18 +136,18 @@ fun TampilanRiwayat(
                                 )
                                 Text(
                                     "${butir.surah}",
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(
-                                    "QS. ${butir.namaSurah.ifBlank { butir.surah.toString() }} : Ayat ${butir.ayat}",
+                                    "QS. ${butir.namaSurah.ifBlank { butir.surah.toString() }} Ayat ${butir.ayat}",
                                     style = MaterialTheme.typography.titleMedium,
                                 )
                                 Text(
                                     formatWaktu.format(Date(butir.waktu)),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall.merge(GayaAngkaTabular),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(top = 2.dp),
                                 )

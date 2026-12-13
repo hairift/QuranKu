@@ -1,57 +1,33 @@
-# Dokumentasi Foto Aplikasi
+# Dokumentasi Tampilan Aplikasi QuranKu v1.4.0
 
-Berikut dokumentasi visual aplikasi **QuranKu v1.3.0** dari hasil kompilasi terbaru. Seluruh gambar disimpan di dalam direktori `docs/foto/` agar dapat ditinjau langsung dari repositori.
+Berikut dokumentasi visual resmi **QuranKu v1.4.0 (Build 5)** berpalet **Putih Murni (`#FFFFFF`)** dan **Hijau Zamrud (`#0A6B4E`)**. Seluruh gambar diambil langsung dari build produksi pada perangkat Android emulator dan disimpan di direktori `docs/foto/`.
 
-## 1. Beranda Mushaf Nusantara
+## Ringkasan Layar Utama
 
-Menampilkan salam pembuka, penanggalan dan kota aktif, kartu Ayat Hari Ini berlatar masjid luring, kartu Terakhir Baca dan Sholat & Kiblat berukuran seragam, bilah progres Target Tilawah Harian, serta baris Fitur Disarankan dan navigasi bawah kontras tinggi.
+| Layar | Berkas | Fokus Antarmuka |
+| :--- | :--- | :--- |
+| Beranda Utama | [`App01.jpeg`](foto/App01.jpeg) | Kartu *Ayat Hari Ini* dengan foto masjid luring, kartu simetris *Terakhir Baca* & *Sholat Berikutnya*, dan indikator *Target Tilawah Harian* |
+| Beranda Layanan Utama | [`App11.jpeg`](foto/App11.jpeg) | Grid 4x2 *Layanan Utama* seragam dengan ikon vektor kustom dan kartu *Bacaan Unggulan* |
+| Daftar Surah & Filter | [`App06.jpeg`](foto/App06.jpeg) | Daftar 114 surah dengan bingkai vektor angka oktagonal, penyaring 30 Juz, Makkiyah, dan Madaniyah |
+| Pembaca Mushaf Ayat | [`App02.jpeg`](foto/App02.jpeg) | Tampilan QS. Al-Isra' Ayat 64 dengan Arab Rasm Utsmani, terjemahan Indonesia, audio per ayat, salin, bagikan, dan bookmark |
+| Pencarian Ayat | [`App03jpeg.jpeg`](foto/App03jpeg.jpeg) | Pencarian cepat terjemahan dan teks Arab secara luring (contoh kata kunci *Sabar*) lengkap dengan dukungan suara Indonesia |
+| Kompas Kiblat Presisi | [`App05.jpeg`](foto/App05.jpeg) | Piringan kompas 8 penjuru mata angin (U, TL, T, TG, S, BD, B, BL), jarum zamrud, ikon Ka'bah, dan animasi putar sudut terpendek |
+| Jadwal Sholat Nusantara | [`App12.jpeg`](foto/App12.jpeg) | Jadwal sholat 7 waktu harian dari 518 kota di Indonesia dengan penanda waktu sholat berikutnya dan pengingat Azan |
+| Dzikir & Tasbih Digital | [`App07.jpeg`](foto/App07.jpeg) | Bacaan dzikir Pagi, Petang, Seusai Sholat, dan mode Tasbih Digital haptik target 33/99/100 |
+| 99 Asmaul Husna | [`App08.jpeg`](foto/App08.jpeg) | Daftar lengkap 99 nama Allah beserta arti dan hikmah dalam tata letak kartu putih bersih |
+| Pemutar Audio Murottal | [`App09.jpeg`](foto/App09.jpeg) | Pilihan 5 qari internasional dengan pemutaran latar belakang Media3 dan daftar putar 114 surah |
+| Tab Saya & Cadangan | [`App04.jpeg`](foto/App04.jpeg) | Kontrol tipografi mushaf, target harian, mode gelap/terang, serta ekspor-impor cadangan JSON |
+| Tentang QuranKu & Tag Rilis | [`App10.jpeg`](foto/App10.jpeg) | Profil lengkap versi 1.4.0, tag identitas dan kapabilitas, transparansi privasi, pengembang, serta sumber data terbuka |
 
-![Beranda QuranKu](foto/App01.jpeg)
+## Pratinjau Visual
 
-## 2. Pembaca Mushaf Al-Qur'an
-
-Menampilkan pembaca ayat-per-ayat dengan lencana nomor ayat berbentuk bintang delapan sudut (*Rub el Hizb*), teks Arab Rasm Utsmani, terjemahan Bahasa Indonesia, serta tombol putar audio per ayat, salin, bagikan, dan simpan bookmark.
-
-![Mushaf QuranKu](foto/App02.jpeg)
-
-## 3. Daftar Surah & Indeks 30 Juz
-
-Menampilkan direktori 114 surah dengan pencarian cepat serta penyaring Semua, 30 Juz, Makkiyah, dan Madaniyah.
-
-![Daftar Surah QuranKu](foto/App06.jpeg)
-
-## 4. Kompas Kiblat Mata Angin Nusantara & Jadwal Sholat
-
-Menampilkan kartu informasi arah Baitullah beserta jarak garis lurus ke Makkah, piringan kompas 8 mata angin Nusantara (`U`, `TL`, `T`, `TG`, `S`, `BD`, `B`, `BL`) dengan jarum kiblat emas dan lencana Ka'bah, serta jadwal sholat 7 waktu harian.
-
-![Fitur Nusantara QuranKu](foto/App05.jpeg)
-
-## 5. Dzikir Pagi, Petang, Seusai Sholat & Tasbih Digital
-
-Menampilkan bacaan dzikir harian dilengkapi teks Arab, transliterasi Latin, terjemahan, keutamaan, penghitung ketukan per bacaan, serta mode Tasbih Digital mandiri.
-
-![Dzikir dan Tasbih QuranKu](foto/App07.jpeg)
-
-## 6. 99 Asmaul Husna
-
-Menampilkan katalog 99 nama indah Allah secara luring beserta kaligrafi Arab, arti Bahasa Indonesia, dan penjelasan makna.
-
-![99 Asmaul Husna QuranKu](foto/App08.jpeg)
-
-## 7. Pencarian Ayat Al-Qur'an & Pencarian Suara
-
-Menampilkan pencarian instan pada 6.236 ayat Al-Qur'an dengan kata kunci teks, mikrofon pencarian suara berbahasa Indonesia, dan chip topik populer.
-
-![Pencarian QuranKu](foto/App03jpeg.jpeg)
-
-## 8. Murottal Audio Latar Belakang
-
-Menampilkan kartu kendali pemutar audio murottal dengan pilihan qari internasional dan daftar putar surah.
-
-![Murottal Audio QuranKu](foto/App09.jpeg)
-
-## 9. Pengaturan & Akun Saya
-
-Menampilkan pengaturan Mode Gelap, Pengingat Ayat Harian, Kota Jadwal Sholat & Kiblat, Pembersihan Penyimpanan, Ekspor/Impor Cadangan JSON, dan informasi aplikasi.
-
-![Pengaturan QuranKu](foto/App04.jpeg)
+| | | |
+| :---: | :---: | :---: |
+| **Beranda Utama** | **Layanan Utama 4x2** | **Daftar Surah** |
+| ![Beranda Utama](foto/App01.jpeg) | ![Layanan Utama](foto/App11.jpeg) | ![Daftar Surah](foto/App06.jpeg) |
+| **Pembaca Mushaf** | **Pencarian Ayat** | **Kompas Kiblat** |
+| ![Pembaca Mushaf](foto/App02.jpeg) | ![Pencarian Ayat](foto/App03jpeg.jpeg) | ![Kompas Kiblat](foto/App05.jpeg) |
+| **Jadwal Sholat** | **Dzikir & Tasbih** | **99 Asmaul Husna** |
+| ![Jadwal Sholat](foto/App12.jpeg) | ![Dzikir & Tasbih](foto/App07.jpeg) | ![Asmaul Husna](foto/App08.jpeg) |
+| **Audio Murottal** | **Tab Saya & Pengaturan** | **Tentang QuranKu** |
+| ![Audio Murottal](foto/App09.jpeg) | ![Pengaturan](foto/App04.jpeg) | ![Tentang QuranKu](foto/App10.jpeg) |

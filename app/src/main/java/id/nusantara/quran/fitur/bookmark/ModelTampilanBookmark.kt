@@ -3,19 +3,41 @@ package id.nusantara.quran.fitur.bookmark
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.nusantara.quran.data.lokal.SumberDataLokal
 import id.nusantara.quran.data.lokal.entitas.EntitasBookmark
+import id.nusantara.quran.domain.model.ModelSurah
 import id.nusantara.quran.domain.usecase.KelolaBookmark
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import javax.inject.Inject
 
-/** Model tampilan bookmark yang menyimpan perubahan ke Room. */
+/** Model tampilan bookmark yang menyimpan perubahan ke Room dan meresolusi nama surah. */
 @HiltViewModel
-class ModelTampilanBookmark @Inject constructor(private val kelolaBookmark: KelolaBookmark) : ViewModel() {
+class ModelTampilanBookmark @Inject constructor(
+    private val kelolaBookmark: KelolaBookmark,
+    private val sumber: SumberDataLokal,
+) : ViewModel() {
 
     val daftar = kelolaBookmark.daftar().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _petaSurah = MutableStateFlow<Map<Int, ModelSurah>>(emptyMap())
+    val petaSurah: StateFlow<Map<Int, ModelSurah>> = _petaSurah.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _petaSurah.value = sumber.daftarSurah().associateBy { it.nomor }
+        }
+    }
+
+    fun namaSurah(nomor: Int): String = _petaSurah.value[nomor]?.namaLatin ?: "Surah $nomor"
+
+    suspend fun cuplikanAyat(surah: Int, ayat: Int): String =
+        sumber.ayatTunggal(surah, ayat)?.terjemahan ?: ""
 
     fun simpan(idAyat: Int, catatan: String) = viewModelScope.launch {
         kelolaBookmark.simpan(EntitasBookmark(idAyatAwal = idAyat, judulCatatan = "Ayat tersimpan", isiCatatan = catatan))
@@ -44,7 +66,7 @@ class ModelTampilanBookmark @Inject constructor(private val kelolaBookmark: Kelo
                     idAyatAkhir = if (butir.isNull("idAyatAkhir")) null else butir.optInt("idAyatAkhir"),
                     judulCatatan = butir.optString("judulCatatan", ""),
                     isiCatatan = butir.optString("isiCatatan", ""),
-                    warnaTag = butir.optString("warnaTag", "#C8A951"),
+                    warnaTag = butir.optString("warnaTag", "#C4922B"),
                     tanggalDibuat = butir.optLong("tanggalDibuat", System.currentTimeMillis()),
                 ),
             )

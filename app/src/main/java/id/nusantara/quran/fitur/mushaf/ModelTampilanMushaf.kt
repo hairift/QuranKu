@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
@@ -39,7 +41,8 @@ data class InfoJuz(
 
 /**
  * Model tampilan mushaf: daftar surah, indeks 30 juz, pembaca ayat per surah,
- * pemutar audio per ayat, bookmark persisten Room, ukuran teks, dan posisi baca terakhir.
+ * pemutar audio per ayat dengan penanda aktif, bookmark persisten Room,
+ * ukuran teks, dan posisi baca terakhir.
  */
 @HiltViewModel
 class ModelTampilanMushaf @Inject constructor(
@@ -64,6 +67,12 @@ class ModelTampilanMushaf @Inject constructor(
     private val _sedangMemuat = MutableStateFlow(true)
     val sedangMemuat: StateFlow<Boolean> = _sedangMemuat.asStateFlow()
 
+    private val _ayatDiputarId = MutableStateFlow<Int?>(null)
+    val ayatDiputarId: StateFlow<Int?> = _ayatDiputarId.asStateFlow()
+
+    private val _pesanAudio = MutableStateFlow<String?>(null)
+    val pesanAudio: StateFlow<String?> = _pesanAudio.asStateFlow()
+
     /** Bookmark tersimpan diamati langsung dari Room. */
     val bookmark = repositori.bookmark().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -73,13 +82,31 @@ class ModelTampilanMushaf @Inject constructor(
 
     private var pengontrolAudio: MediaController? = null
 
+    private val pendengarAudio = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (!isPlaying && pengontrolAudio?.playbackState == Player.STATE_ENDED) {
+                _ayatDiputarId.value = null
+            }
+        }
+
+        override fun onPlaybackStateChanged(state: Int) {
+            if (state == Player.STATE_ENDED) {
+                _ayatDiputarId.value = null
+            }
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            _ayatDiputarId.value = null
+            _pesanAudio.value = "Audio ayat tidak dapat dimuat. Periksa koneksi internet Anda."
+        }
+    }
+
     init {
         viewModelScope.launch {
             val surah = sumber.daftarSurah()
             _daftarSurah.value = surah
             _sedangMemuat.value = false
 
-            // Bangun indeks 30 Juz di latar belakang
             val semua = sumber.semuaAyat()
             val petaSurah = surah.associateBy { it.nomor }
             val listJuz = (1..30).mapNotNull { juz ->
@@ -100,13 +127,20 @@ class ModelTampilanMushaf @Inject constructor(
         val token = SessionToken(konteks, ComponentName(konteks, ServisPemutarAudio::class.java))
         val masaDepan = MediaController.Builder(konteks, token).buildAsync()
         masaDepan.addListener({
-            pengontrolAudio = runCatching { masaDepan.get() }.getOrNull()
+            pengontrolAudio = runCatching { masaDepan.get() }.getOrNull()?.also {
+                it.addListener(pendengarAudio)
+            }
         }, MoreExecutors.directExecutor())
     }
 
-    /** Memutar satu ayat pilihan langsung dari kartu mushaf. */
+    /** Memutar atau menghentikan audio satu ayat langsung dari kartu mushaf. */
     fun putarAyat(surah: ModelSurah, butirAyat: ModelAyat) {
         viewModelScope.launch {
+            if (_ayatDiputarId.value == butirAyat.id && pengontrolAudio?.isPlaying == true) {
+                pengontrolAudio?.pause()
+                _ayatDiputarId.value = null
+                return@launch
+            }
             val idQari = pengaturan.qariPilihan.first()
             val namaQari = DAFTAR_QARI.firstOrNull { it.id == idQari }?.nama ?: "Murottal"
             val url = "https://everyayah.com/data/$idQari/" +
@@ -116,17 +150,25 @@ class ModelTampilanMushaf @Inject constructor(
                 .setUri(url)
                 .setMediaMetadata(
                     MediaMetadata.Builder()
-                        .setTitle("${surah.namaLatin} · Ayat ${butirAyat.nomor}")
+                        .setTitle("${surah.namaLatin} Ayat ${butirAyat.nomor}")
                         .setArtist(namaQari)
                         .build(),
                 )
                 .build()
-            pengontrolAudio?.let {
-                it.setMediaItem(item)
-                it.prepare()
-                it.play()
+            val pengontrol = pengontrolAudio
+            if (pengontrol != null) {
+                _ayatDiputarId.value = butirAyat.id
+                pengontrol.setMediaItem(item)
+                pengontrol.prepare()
+                pengontrol.play()
+            } else {
+                _pesanAudio.value = "Pemutar audio sedang disiapkan. Coba ketuk kembali."
             }
         }
+    }
+
+    fun bersihkanPesanAudio() {
+        _pesanAudio.value = null
     }
 
     /** Membuka satu surah dan memuat seluruh ayatnya. */
@@ -161,8 +203,12 @@ class ModelTampilanMushaf @Inject constructor(
             if (ada != null) {
                 repositori.hapusBookmark(ada)
             } else {
+                val namaSurah = _surahAktif.value?.namaLatin ?: "QS ${ayat.surah}"
                 repositori.simpanBookmark(
-                    EntitasBookmark(idAyatAwal = ayat.id, judulCatatan = "QS ${ayat.surah}:${ayat.nomor}"),
+                    EntitasBookmark(
+                        idAyatAwal = ayat.id,
+                        judulCatatan = "$namaSurah Ayat ${ayat.nomor}",
+                    ),
                 )
             }
         }
@@ -189,15 +235,17 @@ class ModelTampilanMushaf @Inject constructor(
             else -> _daftarSurah.value
         }
         if (kata.isBlank()) return dasar
-        val kunci = kata.trim().lowercase()
+        val kunci = kata.trim().lowercase().replace("'", "").replace("`", "").replace("’", "")
         return dasar.filter {
-            it.namaLatin.lowercase().contains(kunci) ||
+            val namaNormal = it.namaLatin.lowercase().replace("'", "").replace("`", "").replace("’", "")
+            namaNormal.contains(kunci) ||
                 it.arti.lowercase().contains(kunci) ||
                 it.nomor.toString() == kunci
         }
     }
 
     override fun onCleared() {
+        pengontrolAudio?.removeListener(pendengarAudio)
         pengontrolAudio?.release()
         pengontrolAudio = null
     }

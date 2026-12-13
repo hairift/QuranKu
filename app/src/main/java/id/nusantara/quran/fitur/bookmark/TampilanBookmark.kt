@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,8 +29,6 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,21 +37,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.nusantara.quran.R
 import id.nusantara.quran.data.lokal.entitas.EntitasBookmark
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,8 +67,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Koleksi bookmark pengguna: daftar ayat tersimpan dalam kartu rapi,
- * catatan pribadi yang bisa disunting, serta ekspor dan impor JSON.
+ * Koleksi bookmark pengguna berlatar Putih Murni: daftar ayat tersimpan dengan
+ * nama surah lengkap, cuplikan terjemahan, catatan pribadi, serta ekspor dan impor JSON.
  */
 @Composable
 fun TampilanBookmark(
@@ -74,10 +78,12 @@ fun TampilanBookmark(
     model: ModelTampilanBookmark = hiltViewModel(),
 ) {
     val daftar by model.daftar.collectAsState()
+    val petaSurah by model.petaSurah.collectAsState()
     val konteks = LocalContext.current
     val cakupan = rememberCoroutineScope()
     var disunting by remember { mutableStateOf<EntitasBookmark?>(null) }
     var pesan by remember { mutableStateOf("") }
+    val cacheCuplikan = remember { mutableStateMapOf<Int, String>() }
 
     val peluncurImpor = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent(),
@@ -92,9 +98,14 @@ fun TampilanBookmark(
         }
     }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onKembali) {
@@ -158,7 +169,7 @@ fun TampilanBookmark(
                 Icon(
                     Icons.Rounded.BookmarkBorder,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(48.dp),
                 )
                 Spacer(Modifier.height(12.dp))
@@ -177,13 +188,21 @@ fun TampilanBookmark(
                 items(daftar, key = { it.id }) { bookmark ->
                     val surah = bookmark.idAyatAwal / 1000
                     val ayat = bookmark.idAyatAwal % 1000
+                    val namaSurah = petaSurah[surah]?.namaLatin ?: "Surah $surah"
+                    val cuplikan = cacheCuplikan[bookmark.idAyatAwal] ?: ""
+                    LaunchedEffect(bookmark.idAyatAwal) {
+                        if (!cacheCuplikan.containsKey(bookmark.idAyatAwal)) {
+                            cacheCuplikan[bookmark.idAyatAwal] = model.cuplikanAyat(surah, ayat)
+                        }
+                    }
                     val tanggal = SimpleDateFormat("d MMM yyyy", Locale("id", "ID")).format(Date(bookmark.tanggalDibuat))
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { bukaAyat(surah, ayat) },
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Row(
@@ -198,31 +217,35 @@ fun TampilanBookmark(
                                 )
                                 Text(
                                     "$ayat",
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelLarge.merge(GayaAngkaTabular),
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
                             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
                                 ) {
                                     Text(
-                                        "Surah $surah · Ayat $ayat",
+                                        "QS. $namaSurah Ayat $ayat",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                     )
                                 }
                                 Text(
-                                    bookmark.judulCatatan.ifBlank { "QS $surah:$ayat" },
+                                    bookmark.judulCatatan.ifBlank { "QS. $namaSurah Ayat $ayat" },
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(top = 4.dp),
                                 )
                                 Text(
-                                    bookmark.isiCatatan.ifBlank { "Disimpan pada $tanggal" },
+                                    bookmark.isiCatatan.ifBlank {
+                                        cuplikan.ifBlank { "Disimpan pada $tanggal" }
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = 2.dp),
                                 )
                             }

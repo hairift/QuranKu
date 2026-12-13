@@ -1,91 +1,85 @@
-# QuranKu
+# QuranKu - Mushaf Digital Nusantara
 
-<p align="center">
-  <img src="assets/logo/quranku_icon_transparan.png" alt="Logo QuranKu" width="320" />
-</p>
+Aplikasi Al-Qur'an Android asli berbasis **Kotlin** dan **Jetpack Compose** yang dirancang luring penuh (*offline-first*), tanpa iklan, tanpa pelacak analitik, dan menggunakan **100% antarmuka berbahasa Indonesia**.
 
-Versi aplikasi: **1.3.0** - kode versi **4**
+Versi aplikasi: **1.4.0** (kode versi **5**)
 
-Aplikasi Al-Qur'an luring (*offline-first*) untuk pengguna Indonesia, dirancang dengan sistem desain **Mushaf Nusantara** menggunakan Kotlin, Jetpack Compose, MVVM, dan Clean Architecture.
+![Tangkapan Layar Beranda dan Mushaf QuranKu v1.4.0](docs/foto/App01.jpeg)
 
-## Gambaran Umum
+## Tampilan Antarmuka Utama
 
-QuranKu menyediakan akses membaca Al-Qur'an 114 surah (6.236 ayat) secara luring penuh lengkap dengan terjemahan Bahasa Indonesia, catatan kaki terjemahan Kementerian Agama RI, pemutar audio murottal per surah maupun per ayat, kompas kiblat dengan piringan arah mata angin Nusantara, jadwal waktu sholat dan imsakiyah per kota, 99 Asmaul Husna, serta Dzikir Pagi, Petang, dan Tasbih Digital.
+Seluruh gambar berasal dari build produksi **`v1.4.0`** berpalet **Putih Murni (`#FFFFFF`)** dan **Hijau Zamrud (`#0A6B4E`)** yang diuji langsung di emulator Android.
+
+| Beranda Utama | Pembaca Mushaf (QS. Al-Isra' : 64) | Pencarian Ayat Al-Quran |
+| :---: | :---: | :---: |
+| ![Beranda](docs/foto/App01.jpeg) | ![Mushaf Ayat](docs/foto/App02.jpeg) | ![Pencarian](docs/foto/App03jpeg.jpeg) |
+
+| Beranda Layanan Utama 4x2 | Daftar 114 Surah & Filter Juz | Kompas Kiblat 8 Penjuru |
+| :---: | :---: | :---: |
+| ![Layanan Utama](docs/foto/App11.jpeg) | ![Daftar Surah](docs/foto/App06.jpeg) | ![Kompas Kiblat](docs/foto/App05.jpeg) |
+
+| Jadwal Sholat 7 Waktu | Dzikir & Tasbih Digital | 99 Asmaul Husna |
+| :---: | :---: | :---: |
+| ![Jadwal Sholat](docs/foto/App12.jpeg) | ![Dzikir dan Tasbih](docs/foto/App07.jpeg) | ![Asmaul Husna](docs/foto/App08.jpeg) |
+
+| Pemutar Audio Murottal | Tab Saya & Cadangan JSON | Tentang QuranKu & Tag Rilis |
+| :---: | :---: | :---: |
+| ![Audio Murottal](docs/foto/App09.jpeg) | ![Pengaturan Saya](docs/foto/App04.jpeg) | ![Tentang QuranKu](docs/foto/App10.jpeg) |
+
+Daftar deskripsi lebih rinci tersedia di [Dokumentasi Foto Aplikasi](docs/FOTO-APLIKASI.md).
 
 ## Fitur Utama
 
-- **Beranda Mushaf Nusantara**:
-  - Kartu **Ayat Hari Ini** berlatar ilustrasi dan fotografi masjid luring yang berganti otomatis setiap hari dan dapat dibuka langsung ke ayatnya di Mushaf.
-  - Kartu status berukuran seragam untuk **Terakhir Baca** dan **Sholat & Kiblat** (menampilkan waktu sholat berikutnya beserta hitung mundur).
-  - **Target Tilawah Harian** dengan bilah progres dan pilihan target harian (5, 10, 20, 30, atau 50 ayat per hari).
-  - Pintasan **Fitur Disarankan** dan **Bacaan Unggulan** dengan ukuran kartu yang konsisten dan proporsional.
-- **Mushaf Al-Qur'an & Direktori 30 Juz**:
-  - Daftar 114 surah dengan penyaring cepat (**Semua**, **30 Juz**, **Makkiyah**, dan **Madaniyah**) serta pencarian nama, arti, atau nomor surah.
-  - Mode baca per ayat dan mode mushaf 15 baris dengan dukungan *pinch-to-zoom* dan pengaturan ukuran huruf Arab (22 sp hingga 42 sp).
-  - **Mode Fokus Arab / Terjemahan** untuk menyembunyikan atau menampilkan terjemahan secara instan.
-  - **Putar Audio per Ayat**, **Catatan Kaki Terjemahan**, **Salin Ayat**, **Bagikan Ayat**, **Simpan Bookmark**, serta navigasi **Surah Sebelumnya / Berikutnya**.
-- **Kompas Kiblat & Jadwal Sholat 7 Waktu**:
-  - Piringan kompas 8 arah mata angin Nusantara (`U`, `TL`, `T`, `TG`, `S`, `BD`, `B`, `BL`) dengan skala derajat per 5 derajat, jarum kiblat emas beranimasi halus, penanda Ka'bah pada sudut kiblat kota, serta perhitungan jarak garis lurus (kilometer) ke Baitullah di Makkah.
-  - Jadwal harian 7 waktu (**Imsak**, **Subuh**, **Terbit**, **Dzuhur**, **Ashar**, **Maghrib**, dan **Isya**) untuk ratusan kota di Indonesia dengan pengingat notifikasi azan via `AlarmManager`.
-- **Dzikir Pagi, Petang, Setelah Sholat & Tasbih Digital**:
-  - Kumpulan bacaan dzikir autentik lengkap dengan teks Arab, transliterasi Latin, terjemahan Indonesia, dalil keutamaan, dan penghitung ketukan per bacaan.
-  - **Tasbih Digital** mandiri dengan umpan balik getar (*haptic feedback*), pilihan target hitungan (33, 99, 100, 1000), dan pencatat putaran.
-- **99 Asmaul Husna**:
-  - Katalog lengkap 99 nama indah Allah beserta kaligrafi Arab, transliterasi, arti, pencarian cepat, dialog tadabbur makna, dan fitur salin.
-- **Murottal Audio Latar Belakang**:
-  - Pemutar audio berbasis Media3 `MediaSessionService` dengan pilihan 4 qari internasional (Misyari Rasyid Al-Afasy, Abdul Basit Abdus Samad, Abdurrahman As-Sudais, dan Mahmud Khalil Al-Hussary) serta pencarian surah.
-- **Pencarian Ayat & Eksplorasi Keislaman**:
-  - Pencarian teks Arab atau terjemahan Indonesia secara instan, dilengkapi **Pencarian Suara** (*SpeechRecognizer* Bahasa Indonesia) dan chip kata kunci populer.
-  - **Quran & Sains** (18 fenomena ilmiah beserta rujukan ayat), **Penjelajah Topik** (berdasarkan kategori dan suasana hati), serta **Kajian Tematik**.
-- **Manajemen Data & Pengaturan**:
-  - Dukungan **Mode Gelap** dan **Mode Terang** berpalet zamrud dan kertas krem hangat yang nyaman di mata.
-  - Pengingat ayat harian terjadwal (`WorkManager`), **Ekspor & Impor** cadangan data JSON (*Storage Access Framework*), dan pembersihan cache penyimpanan.
+- **Mushaf Al-Qur'an Luring 114 Surah & 6.236 Ayat**
+  - Teks Arab Rasm Utsmani, terjemahan resmi Indonesia, catatan kaki interaktif per ayat, mode fokus Arab tanpa terjemahan, serta penyaring Daftar Surah per 30 Juz, Makkiyah, dan Madaniyah.
+  - Lompatan presisi langsung ke nomor ayat tujuan dari kartu *Ayat Hari Ini*, *Hasil Pencarian*, *Bookmark*, maupun *Riwayat Baca*.
+  - Navigasi bertahap dengan penanganan tombol kembali sistem (*BackHandler*) dari pembaca ayat kembali ke daftar surah sebelum keluar layar.
+- **Beranda Ibadah & Produktivitas Tilawah**
+  - Kartu *Ayat Hari Ini* dengan latar foto masjid yang dibundel secara luring di dalam aplikasi.
+  - Ringkasan simetris *Terakhir Baca* dan *Sholat Berikutnya*, indikator progres **Target Tilawah Harian** yang dapat diatur oleh pengguna, grid **Layanan Utama 4x2** seragam, dan rak **Bacaan Unggulan**.
+- **Kompas Kiblat Presisi 8 Penjuru & Jadwal Sholat 518 Kota**
+  - Piringan kompas vektor berpenanda 8 mata angin (U, TL, T, TG, S, BD, B, BL), jarum arah zamrud, ikon Baitullah Ka'bah di sudut tujuan, stabilisasi putaran sudut terpendek (`bedaSudutBertanda`), serta kalibrasi koordinat otomatis dari 518 kota di Indonesia maupun sensor lokasi GPS/Jaringan perangkat.
+  - Jadwal sholat 7 waktu harian (Imsak, Subuh, Terbit, Dzuhur, Ashar, Maghrib, Isya) dengan penanda waktu aktif berikutnya, penghitung mundur real-time, serta pengingat Azan dan Ayat Harian lengkap dengan izin notifikasi Android 13+.
+- **Pemutar Audio Murottal 5 Qari Internasional**
+  - Pemutaran latar belakang berbasis Media3 `MediaSessionService` dengan pilihan **5 qari**: Misyari Rasyid Al-Afasy, Abdul Basit Abdus Samad, Abdurrahman As-Sudais, Sa'ud Asy-Syuraim, dan Ali Al-Hudzaifi, disertai indikator pemuatan dan penanganan kesalahan audio.
+- **Dzikir, Tasbih Digital & 99 Asmaul Husna**
+  - Dzikir Pagi, Dzikir Petang, dan Dzikir Seusai Sholat beserta target hitungan per bacaan, ditambah Tasbih Digital melingkar (target 33, 99, dan 100) dengan umpan balik getaran haptik.
+  - Daftar lengkap 99 Asmaul Husna dengan pencarian langsung, makna, dan hikmah.
+- **Pencarian Ayat Suara & Teks, Kajian Tematik, Quran & Sains, Jelajah Topik**
+  - Pencarian cepat 6.236 ayat secara luring berdasarkan kata terjemahan, tulisan Arab, topik populer, atau input suara Indonesia.
+  - Indeks tematik (*Doa, Solusi Hati, Adab, Dosa-Dosa Besar, Kisah Para Nabi*), **18 kajian Quran & Sains**, serta jelajah topik suasana hati.
+- **Personalisasi Tampilan, Cadangan JSON & Halaman Tentang Lengkap**
+  - Palet **Putih Murni (`#FFFFFF`)** berpadu **Hijau Zamrud (`#0A6B4E`)** dengan dukungan Mode Gelap zamrud malam dan angka tabular (`tnum`).
+  - Pengaturan ukuran font Arab dan terjemahan, target ayat harian, ekspor-impor cadangan JSON lengkap (bookmark, catatan, riwayat baca, preferensi tampil terjemahan, dan target tilawah), serta layar **Tentang QuranKu** berisikan narasi aplikasi, tag layanan terstruktur, transparansi privasi, profil pengembang, dan sumber data terbuka.
 
-## Tampilan Aplikasi
+## Dokumentasi & Arsitektur
 
-Lihat [dokumentasi foto aplikasi](docs/FOTO-APLIKASI.md) untuk rincian visual setiap layar.
+- Ringkasan status pengembangan dan perbaikan: [`docs/STATUS-FITUR.md`](docs/STATUS-FITUR.md)
+- Tabel paritas kapabilitas v1.4.0: [`docs/PARITAS-FITUR.md`](docs/PARITAS-FITUR.md)
+- Panduan antarmuka & desain anti-AI-slop (`Putih Murni & Hijau Zamrud`): [`docs/06-UI-UX-GUIDELINE-ANTI-AI-SLOP.md`](docs/06-UI-UX-GUIDELINE-ANTI-AI-SLOP.md)
+- Arsitektur teknis Kotlin & Compose: [`docs/05-ARSITEKTUR-TEKNIS-KOTLIN.md`](docs/05-ARSITEKTUR-TEKNIS-KOTLIN.md)
+- Sumber data Al-Qur'an dan lisensi terbuka: [`docs/SUMBER-DATA-DAN-LISENSI.md`](docs/SUMBER-DATA-DAN-LISENSI.md)
+- Prosedur rilis produksi: [`docs/RILIS.md`](docs/RILIS.md)
 
-| Beranda | Mushaf Ayat | Daftar Surah & 30 Juz |
-|---|---|---|
-| ![Beranda QuranKu](docs/foto/App01.jpeg) | ![Mushaf QuranKu](docs/foto/App02.jpeg) | ![Daftar Surah QuranKu](docs/foto/App06.jpeg) |
+## Instalasi & Kompilasi
 
-| Kompas Kiblat & Sholat | Dzikir & Tasbih Digital | 99 Asmaul Husna |
-|---|---|---|
-| ![Kompas Kiblat QuranKu](docs/foto/App05.jpeg) | ![Dzikir dan Tasbih QuranKu](docs/foto/App07.jpeg) | ![Asmaul Husna QuranKu](docs/foto/App08.jpeg) |
+### Mengunduh APK Siap Pasang
 
-| Pencarian Ayat | Murottal Audio | Pengaturan & Saya |
-|---|---|---|
-| ![Pencarian QuranKu](docs/foto/App03jpeg.jpeg) | ![Murottal Audio QuranKu](docs/foto/App09.jpeg) | ![Pengaturan QuranKu](docs/foto/App04.jpeg) |
+Paket instalasi produksi tersedia pada halaman [GitHub Releases](https://github.com/hairift/QuranKu/releases) dengan nama berkas:
 
-## Struktur Proyek
+- `QuranKu-v1.4.0.apk` (atau `QuranKu.apk`)
 
-- `app`: modul utama aplikasi Android berbasis Kotlin dan Jetpack Compose (`id.nusantara.quran`).
-- `assets/logo`: aset identitas visual resmi aplikasi QuranKu.
-- `docs`: dokumentasi teknis, status fitur, matriks paritas, lisensi sumber data, dan tangkapan layar aplikasi.
-- `fastlane`: metadata distribusi berbahasa Indonesia.
-- `inventory`: catatan inventaris data dan sumber legal.
-- `peacedesign`: dokumentasi sistem desain yang diimplementasikan pada paket `inti/ui/tema`.
-- `tools`: skrip utilitas Python untuk penyiapan data Al-Qur'an lokal.
+### Membangun dari Kode Sumber
 
-## Menjalankan dan Memasang
+1. Pastikan JDK 17 dan Android SDK (minimal API 24, target API 34) telah terkonfigurasi.
+2. Bangun varian debug dan rilis:
 
-Pastikan Android SDK Platform 34 dan JDK 17 tersedia, lalu jalankan perintah berikut dari direktori root proyek:
-
-```text
-gradlew.bat assembleDebug
-gradlew.bat assembleRelease
+```powershell
+.\gradlew.bat assembleDebug assembleRelease
 ```
 
-Berkas APK siap pasang tersedia pada:
-- `app/build/outputs/apk/release/QuranKu-v1.3.0.apk` (atau `app-release.apk`)
-- `app/build/outputs/apk/debug/app-debug.apk`
+3. Pasang langsung pada perangkat Android yang terhubung:
 
-Untuk memasang langsung ke perangkat atau emulator Android melalui ADB:
-
-```text
-adb install -r app/build/outputs/apk/release/QuranKu-v1.3.0.apk
+```powershell
+adb install -r app/build/outputs/apk/release/QuranKu-v1.4.0.apk
 ```
-
-## Sumber Data dan Atribusi
-
-Teks Al-Qur'an, terjemahan, audio murottal, dan jadwal waktu sholat mengacu pada sumber terbuka Tanzil, QuranEnc, Kementerian Agama RI, EveryAyah, dan API MyQuran sebagaimana dijelaskan pada [dokumen sumber data dan lisensi](docs/SUMBER-DATA-DAN-LISENSI.md).

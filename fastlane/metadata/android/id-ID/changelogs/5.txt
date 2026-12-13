@@ -1,0 +1,5 @@
+QuranKu v1.4.0 (Build 5)
+
+- Penyempurnaan visual menyeluruh berpalet Putih Murni (#FFFFFF) dan Hijau Zamrud (#0A6B4E) yang bersih, tenang, dan nyaman dibaca.
+- Perombakan halaman Tentang QuranKu dilengkapi narasi lengkap aplikasi, kelompok tag fitur, privasi tanpa pelacak, pengembang, dan sumber data terbuka.
+- Perbaikan navigasi asal sub-layar, presisi gulir lompat ayat di Mushaf, arah sudut terpendek Kompas Kiblat, pemetaan koordinat 518 kota, status pemuatan audio 5 qari, dan pemeriksaan izin notifikasi Android 13+.

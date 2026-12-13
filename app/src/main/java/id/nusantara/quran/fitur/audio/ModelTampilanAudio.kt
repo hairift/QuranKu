@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -38,15 +39,19 @@ val DAFTAR_QARI = listOf(
 /** Keadaan pemutar yang diamati tampilan. */
 data class KeadaanPemutar(
     val terhubung: Boolean = false,
+    val sedangMemuat: Boolean = false,
     val sedangMemutar: Boolean = false,
+    val surahAktifNomor: Int? = null,
     val judulAktif: String = "",
     val posisiMilis: Long = 0L,
     val durasiMilis: Long = 0L,
+    val pesanKesalahan: String? = null,
 )
 
 /**
  * Model tampilan audio: menghubungkan layar ke ServisPemutarAudio
- * melalui MediaController dan menyiapkan daftar putar per surah.
+ * melalui MediaController, menangani buffering/kesalahan jaringan,
+ * serta menyiapkan daftar putar 5 qari per surah.
  */
 @HiltViewModel
 class ModelTampilanAudio @Inject constructor(
@@ -71,12 +76,18 @@ class ModelTampilanAudio @Inject constructor(
         override fun onIsPlayingChanged(sedangMemutar: Boolean) = segarkanKeadaan()
         override fun onMediaItemTransition(item: MediaItem?, alasan: Int) = segarkanKeadaan()
         override fun onPlaybackStateChanged(status: Int) = segarkanKeadaan()
+        override fun onPlayerError(kesalahan: PlaybackException) {
+            _keadaan.value = _keadaan.value.copy(
+                sedangMemuat = false,
+                sedangMemutar = false,
+                pesanKesalahan = "Gagal memuat audio murottal. Pastikan perangkat terhubung ke internet.",
+            )
+        }
     }
 
     init {
         viewModelScope.launch { _daftarSurah.value = sumber.daftarSurah() }
         hubungkanPengontrol()
-        // Segarkan progres pemutaran secara berkala.
         viewModelScope.launch {
             while (true) {
                 if (pengontrol?.isPlaying == true) segarkanKeadaan()
@@ -100,12 +111,17 @@ class ModelTampilanAudio @Inject constructor(
     /** Menyalin kondisi pemutar ke state tampilan. */
     private fun segarkanKeadaan() {
         val pemutar = pengontrol ?: return
+        val mediaId = pemutar.currentMediaItem?.mediaId ?: ""
+        val nomorSurah = mediaId.substringBefore(":").toIntOrNull()
         _keadaan.value = KeadaanPemutar(
             terhubung = true,
+            sedangMemuat = pemutar.playbackState == Player.STATE_BUFFERING,
             sedangMemutar = pemutar.isPlaying,
+            surahAktifNomor = nomorSurah,
             judulAktif = pemutar.currentMediaItem?.mediaMetadata?.title?.toString() ?: "",
             posisiMilis = pemutar.currentPosition.coerceAtLeast(0),
             durasiMilis = pemutar.duration.coerceAtLeast(0),
+            pesanKesalahan = null,
         )
     }
 
@@ -120,16 +136,27 @@ class ModelTampilanAudio @Inject constructor(
                     .setUri(alamatAudio(idQari, surah.nomor, butir.nomor))
                     .setMediaMetadata(
                         MediaMetadata.Builder()
-                            .setTitle("${surah.namaLatin} · Ayat ${butir.nomor}")
+                            .setTitle("${surah.namaLatin} Ayat ${butir.nomor}")
                             .setArtist(DAFTAR_QARI.firstOrNull { it.id == idQari }?.nama ?: "Murottal")
                             .build(),
                     )
                     .build()
             }
-            pengontrol?.let {
-                it.setMediaItems(daftar)
-                it.prepare()
-                it.play()
+            val p = pengontrol
+            if (p != null) {
+                _keadaan.value = _keadaan.value.copy(
+                    sedangMemuat = true,
+                    surahAktifNomor = surah.nomor,
+                    judulAktif = "${surah.namaLatin} Ayat 1",
+                    pesanKesalahan = null,
+                )
+                p.setMediaItems(daftar)
+                p.prepare()
+                p.play()
+            } else {
+                _keadaan.value = _keadaan.value.copy(
+                    pesanKesalahan = "Layanan audio belum siap. Silakan coba sesaat lagi.",
+                )
             }
         }
     }
@@ -146,6 +173,9 @@ class ModelTampilanAudio @Inject constructor(
     fun berikutnya() = pengontrol?.seekToNextMediaItem()
     fun sebelumnya() = pengontrol?.seekToPreviousMediaItem()
     fun geserKe(milis: Long) = pengontrol?.seekTo(milis)
+    fun tutupKesalahan() {
+        _keadaan.value = _keadaan.value.copy(pesanKesalahan = null)
+    }
 
     /** Membangun alamat berkas audio EveryAyah: SSSAAA.mp3 per ayat. */
     private fun alamatAudio(idQari: String, surah: Int, ayat: Int): String =

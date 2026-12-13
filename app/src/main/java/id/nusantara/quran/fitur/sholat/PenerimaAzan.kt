@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import id.nusantara.quran.inti.util.PembantuNotifikasi
+import kotlin.math.abs
 
 /**
  * Penerima alarm waktu sholat. Menampilkan notifikasi azan lalu
@@ -16,11 +17,10 @@ class PenerimaAzan : BroadcastReceiver() {
         PembantuNotifikasi.tampilkan(
             konteks = konteks,
             kanal = PembantuNotifikasi.KANAL_AZAN,
-            idNotifikasi = ID_DASAR + namaWaktu.hashCode() % 1000,
+            idNotifikasi = ID_DASAR + abs(namaWaktu.hashCode()) % 1000,
             judul = "Waktunya Sholat $namaWaktu",
-            isi = "Waktu sholat $namaWaktu telah tiba. Marilah tunaikan sholat tepat waktu.",
+            isi = "Waktu sholat $namaWaktu telah tiba. Mari tunaikan sholat tepat waktu.",
         )
-        // Pasang ulang jadwal untuk esok hari agar pengingat terus berjalan.
         PenjadwalAzan.jadwalkanUlangDariPreferensi(konteks)
     }
 

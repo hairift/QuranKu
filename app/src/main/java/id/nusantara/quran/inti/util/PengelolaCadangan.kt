@@ -49,6 +49,8 @@ class PengelolaCadangan @Inject constructor(
                 .put("ayatTerakhir", pengaturan.ayatTerakhir.first())
                 .put("ukuranArab", pengaturan.ukuranArab.first())
                 .put("ukuranTerjemahan", pengaturan.ukuranTerjemahan.first())
+                .put("tampilTerjemahan", pengaturan.tampilTerjemahan.first())
+                .put("targetAyatHarian", pengaturan.targetAyatHarian.first())
                 .put("bahasa", pengaturan.bahasa.first()))
 
             // Bookmark beserta catatannya.
@@ -101,6 +103,12 @@ class PengelolaCadangan @Inject constructor(
                 pengaturan.aturQari(p.optString("qari", "Alafasy_128kbps"))
                 pengaturan.aturPosisiBaca(p.optInt("surahTerakhir", 1), p.optInt("ayatTerakhir", 1))
                 pengaturan.aturUkuranTeks(p.optInt("ukuranArab", 30), p.optInt("ukuranTerjemahan", 16))
+                if (p.has("tampilTerjemahan")) {
+                    pengaturan.aturTampilTerjemahan(p.optBoolean("tampilTerjemahan", true))
+                }
+                if (p.has("targetAyatHarian")) {
+                    pengaturan.aturTargetAyatHarian(p.optInt("targetAyatHarian", 20))
+                }
                 pengaturan.aturBahasa(p.optString("bahasa", "id"))
             }
 

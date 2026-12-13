@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,10 +34,10 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -61,11 +63,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.nusantara.quran.R
+import id.nusantara.quran.inti.ui.tema.GayaAngkaTabular
 import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
 
 /**
  * Pencarian ayat berdasarkan teks Arab atau terjemahan Indonesia,
- * dilengkapi pencarian suara berbahasa Indonesia dan saran kata kunci cepat.
+ * dilengkapi pencarian suara berbahasa Indonesia, keadaan kosong yang jelas,
+ * serta saran kata kunci populer.
  */
 @Composable
 fun TampilanPencarian(
@@ -152,9 +156,14 @@ fun TampilanPencarian(
         }
     }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onKembali) {
@@ -209,10 +218,9 @@ fun TampilanPencarian(
             },
             placeholder = { Text("Ketik kata Arab atau terjemahan…") },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(14.dp),
         )
 
-        // Saran kata kunci populer
         val saranPopuler = listOf("Sabar", "Syukur", "Rezeki", "Rahmat", "Taubat", "Keluarga", "Ilmu", "Surga")
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -223,6 +231,10 @@ fun TampilanPencarian(
                     selected = kata.equals(saran, ignoreCase = true),
                     onClick = { model.ketik(saran) },
                     label = { Text(saran) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 )
             }
         }
@@ -236,83 +248,129 @@ fun TampilanPencarian(
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
-        if (kata.trim().length in 1..2) {
-            Text(
-                "Ketik minimal 3 huruf untuk menampilkan hasil pencarian.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else if (hasil.isNotEmpty()) {
-            Text(
-                "Ditemukan ${hasil.size} ayat yang relevan",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
 
-        LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(hasil, key = { it.id }) { ayat ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { bukaAyat(ayat.surah, ayat.nomor) },
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        val kunciBersih = kata.trim()
+        when {
+            kunciBersih.isEmpty() -> {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 64.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                                Image(
-                                    painter = painterResource(R.drawable.ic_bingkai_ayat),
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize(),
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(44.dp),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "Ketik kata dalam terjemahan Indonesia atau teks Arab, atau ketuk salah satu topik populer di atas.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
+            kunciBersih.length in 1..2 -> {
+                Text(
+                    "Ketik minimal 3 huruf untuk menampilkan hasil pencarian.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            !sedangMencari && hasil.isEmpty() -> {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 64.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        Icons.Rounded.SearchOff,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(44.dp),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "Tidak ditemukan ayat yang cocok dengan kata kunci \"$kunciBersih\".",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            else -> {
+                Text(
+                    "Ditemukan ${hasil.size} ayat yang relevan",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(hasil, key = { it.id }) { ayat ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable { bukaAyat(ayat.surah, ayat.nomor) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                                        Image(
+                                            painter = painterResource(R.drawable.ic_bingkai_ayat),
+                                            contentDescription = null,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                        Text(
+                                            "${ayat.nomor}",
+                                            style = MaterialTheme.typography.labelSmall.merge(GayaAngkaTabular),
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    Text(
+                                        "QS. ${model.namaSurah(ayat.surah)} Ayat ${ayat.nomor}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(start = 10.dp).weight(1f),
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                    ) {
+                                        Text(
+                                            "Juz ${ayat.juz}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    ayat.arab,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                    fontFamily = KeluargaHurufArab,
+                                    fontSize = 22.sp,
+                                    lineHeight = 38.sp,
+                                    textAlign = TextAlign.Right,
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    color = MaterialTheme.colorScheme.outline,
                                 )
                                 Text(
-                                    "${ayat.nomor}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            Text(
-                                "Surah ${ayat.surah} : Ayat ${ayat.nomor}",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 10.dp).weight(1f),
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                            ) {
-                                Text(
-                                    "Juz ${ayat.juz}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    ayat.terjemahan,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
-                        Text(
-                            ayat.arab,
-                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                            fontFamily = KeluargaHurufArab,
-                            fontSize = 22.sp,
-                            lineHeight = 38.sp,
-                            textAlign = TextAlign.Right,
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                        )
-                        Text(
-                            ayat.terjemahan,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                 }
             }

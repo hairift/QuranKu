@@ -1,6 +1,8 @@
 package id.nusantara.quran.fitur.tematik
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,8 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +42,7 @@ import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
 
 /**
  * Katalog tematik Al-Quran: doa, solusi kehidupan, adab keseharian,
- * peringatan dosa besar, dan kisah para nabi dengan rujukan ayat langsung ke Mushaf.
+ * peringatan dosa besar, dan kisah para nabi dengan navigasi kembali bertingkat.
  */
 @Composable
 fun TampilanTematik(
@@ -55,18 +56,29 @@ fun TampilanTematik(
     val ayatRujukan by model.ayatRujukan.collectAsState()
     val judulButir by model.judulButir.collectAsState()
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    val mundurSatuTingkat: () -> Unit = {
+        when {
+            ayatRujukan.isNotEmpty() -> model.tutupButir()
+            kategoriAktif != null -> model.tutupKategori()
+            else -> onKembali()
+        }
+    }
+
+    BackHandler(enabled = ayatRujukan.isNotEmpty() || kategoriAktif != null) {
+        mundurSatuTingkat()
+    }
+
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = {
-                when {
-                    ayatRujukan.isNotEmpty() -> model.tutupButir()
-                    kategoriAktif != null -> model.tutupKategori()
-                    else -> onKembali()
-                }
-            }) {
+            IconButton(onClick = mundurSatuTingkat) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali")
             }
             Column {
@@ -91,19 +103,19 @@ fun TampilanTematik(
         }
 
         when {
-            // Tingkat 3: ayat-ayat rujukan satu butir.
             ayatRujukan.isNotEmpty() -> {
                 LazyColumn(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(ayatRujukan, key = { it.id }) { ayat ->
-                        Card(
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { bukaAyat(ayat.surah, ayat.nomor) },
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Column(Modifier.padding(18.dp)) {
@@ -113,18 +125,18 @@ fun TampilanTematik(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        "Surah ${ayat.surah} : Ayat ${ayat.nomor}",
+                                        "Surah ${ayat.surah} Ayat ${ayat.nomor}",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
                                     ) {
                                         Text(
                                             "Juz ${ayat.juz}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.secondary,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                         )
                                     }
@@ -139,7 +151,7 @@ fun TampilanTematik(
                                 )
                                 HorizontalDivider(
                                     modifier = Modifier.padding(vertical = 10.dp),
-                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                                    color = MaterialTheme.colorScheme.outline,
                                 )
                                 Text(
                                     ayat.terjemahan,
@@ -152,7 +164,6 @@ fun TampilanTematik(
                 }
             }
 
-            // Tingkat 2: butir-butir dalam satu kategori.
             kategoriAktif != null -> {
                 val aktif = kategoriAktif!!
                 LazyColumn(
@@ -160,12 +171,13 @@ fun TampilanTematik(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(aktif.item, key = { it.judul }) { butir ->
-                        Card(
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { model.bukaButir(butir.judul, butir.rujukan) },
                             shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Row(
@@ -200,37 +212,37 @@ fun TampilanTematik(
                 }
             }
 
-            // Tingkat 1: daftar kategori.
             else -> {
                 LazyColumn(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(kategori, key = { it.id }) { butir ->
-                        Card(
-                            Modifier.fillMaxWidth().clickable { model.bukaKategori(butir) },
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        Surface(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(18.dp))
+                                .clickable { model.bukaKategori(butir) },
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Row(
                                 Modifier.fillMaxWidth().padding(18.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(44.dp),
+                                Box(
+                                    modifier = Modifier.size(36.dp),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            Icons.Rounded.AutoStories,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
+                                    Icon(
+                                        Icons.Rounded.AutoStories,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(24.dp),
+                                    )
                                 }
-                                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                     Text(butir.judul, style = MaterialTheme.typography.titleMedium)
                                     Text(
                                         butir.deskripsi,

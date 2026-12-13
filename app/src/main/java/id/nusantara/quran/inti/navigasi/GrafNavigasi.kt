@@ -47,17 +47,33 @@ import id.nusantara.quran.fitur.unggulan.TampilanUnggulan
 
 /**
  * Navigasi utama empat tab: Beranda, Mushaf, Audio, dan Saya.
- * Status tab aktif dan tidak aktif dibedakan secara tegas dengan indikator
- * zamrud pekat, ikon terisi vs garis luar, serta ketebalan tipografi.
+ * Layar alat dan rincian menyembunyikan bilah bawah dan kembali tepat ke tab asal.
  */
 @Composable
 fun GrafNavigasi() {
     var tab by remember { mutableIntStateOf(0) }
     var ruang by remember { mutableStateOf("beranda") }
+    var asalSubLayar by remember { mutableStateOf("beranda") }
 
     // Tujuan lompat mushaf: (surah, ayat); 0 berarti tidak ada tujuan.
     var surahTujuan by remember { mutableIntStateOf(0) }
     var ayatTujuan by remember { mutableIntStateOf(0) }
+
+    val daftarTabUtama = listOf("beranda", "mushaf", "audio", "saya")
+    val diLayarUtama = ruang in daftarTabUtama
+
+    /** Membuka sub-layar sambil mencatat tab asal agar tombol kembali selalu tepat sasaran. */
+    fun bukaSubLayar(tujuan: String, dariTab: Int = tab) {
+        asalSubLayar = daftarTabUtama.getOrElse(dariTab) { "beranda" }
+        ruang = tujuan
+    }
+
+    /** Kembali dari sub-layar menuju tab asalnya dengan indeks tab yang konsisten. */
+    fun kembaliDariSubLayar() {
+        val indeksTujuan = daftarTabUtama.indexOf(asalSubLayar).let { if (it >= 0) it else 0 }
+        tab = indeksTujuan
+        ruang = daftarTabUtama[indeksTujuan]
+    }
 
     /** Melompat langsung ke surah dan ayat tertentu di tab Mushaf. */
     fun lompatKeAyat(surah: Int, ayat: Int) {
@@ -67,22 +83,13 @@ fun GrafNavigasi() {
         ruang = "mushaf"
     }
 
-    // Tangani tombol kembali perangkat saat berada di sub-layar.
-    val diSubLayar = ruang !in listOf("beranda", "mushaf", "audio", "saya")
-    BackHandler(enabled = diSubLayar || tab != 0) {
-        when {
-            ruang == "tentang" -> {
-                tab = 3
-                ruang = "saya"
-            }
-            diSubLayar -> {
-                tab = 0
-                ruang = "beranda"
-            }
-            tab != 0 -> {
-                tab = 0
-                ruang = "beranda"
-            }
+    // Tangani tombol kembali perangkat saat di sub-layar atau tab bukan Beranda.
+    BackHandler(enabled = !diLayarUtama || tab != 0) {
+        if (!diLayarUtama) {
+            kembaliDariSubLayar()
+        } else {
+            tab = 0
+            ruang = "beranda"
         }
     }
 
@@ -101,47 +108,50 @@ fun GrafNavigasi() {
     )
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            Column {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                )
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp,
-                ) {
-                    judul.forEachIndexed { indeks, nama ->
-                        val aktif = tab == indeks
-                        NavigationBarItem(
-                            selected = aktif,
-                            onClick = {
-                                tab = indeks
-                                ruang = judul[indeks].lowercase()
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = if (aktif) ikonAktif[indeks] else ikonNonaktif[indeks],
-                                    contentDescription = nama,
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = nama,
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = if (aktif) FontWeight.Bold else FontWeight.Medium,
-                                    ),
-                                )
-                            },
-                            alwaysShowLabel = true,
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primary,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f),
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.68f),
-                            ),
-                        )
+            if (diLayarUtama) {
+                Column {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp,
+                    ) {
+                        judul.forEachIndexed { indeks, nama ->
+                            val aktif = tab == indeks
+                            NavigationBarItem(
+                                selected = aktif,
+                                onClick = {
+                                    tab = indeks
+                                    ruang = daftarTabUtama[indeks]
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (aktif) ikonAktif[indeks] else ikonNonaktif[indeks],
+                                        contentDescription = nama,
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = nama,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = if (aktif) FontWeight.Bold else FontWeight.Medium,
+                                        ),
+                                    )
+                                },
+                                alwaysShowLabel = true,
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -152,16 +162,16 @@ fun GrafNavigasi() {
                 Modifier.padding(bantalan),
                 bukaMushafDi = { surah, ayat -> lompatKeAyat(surah, ayat) },
                 bukaAudio = { tab = 2; ruang = "audio" },
-                bukaPencarian = { ruang = "pencarian" },
-                bukaBookmark = { ruang = "bookmark" },
-                bukaTematik = { ruang = "tematik" },
-                bukaNusantara = { ruang = "nusantara" },
-                bukaRiwayat = { ruang = "riwayat" },
-                bukaUnggulan = { ruang = "unggulan" },
-                bukaSains = { ruang = "sains" },
-                bukaTopik = { ruang = "topik" },
-                bukaAsmaulHusna = { ruang = "asmaul_husna" },
-                bukaDzikir = { ruang = "dzikir" },
+                bukaPencarian = { bukaSubLayar("pencarian", 0) },
+                bukaBookmark = { bukaSubLayar("bookmark", 0) },
+                bukaTematik = { bukaSubLayar("tematik", 0) },
+                bukaNusantara = { bukaSubLayar("nusantara", 0) },
+                bukaRiwayat = { bukaSubLayar("riwayat", 0) },
+                bukaUnggulan = { bukaSubLayar("unggulan", 0) },
+                bukaSains = { bukaSubLayar("sains", 0) },
+                bukaTopik = { bukaSubLayar("topik", 0) },
+                bukaAsmaulHusna = { bukaSubLayar("asmaul_husna", 0) },
+                bukaDzikir = { bukaSubLayar("dzikir", 0) },
             )
             "mushaf" -> TampilanMushaf(
                 Modifier.padding(bantalan),
@@ -172,59 +182,59 @@ fun GrafNavigasi() {
             "audio" -> TampilanAudio(Modifier.padding(bantalan))
             "pencarian" -> TampilanPencarian(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "bookmark" -> TampilanBookmark(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "riwayat" -> TampilanRiwayat(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "unggulan" -> TampilanUnggulan(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "sains" -> TampilanSains(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "topik" -> TampilanTopik(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "tematik" -> TampilanTematik(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
                 bukaAyat = { surah, ayat -> lompatKeAyat(surah, ayat) },
             )
             "nusantara" -> TampilanNusantara(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
             )
             "asmaul_husna" -> TampilanAsmaulHusna(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
             )
             "dzikir" -> TampilanDzikir(
                 Modifier.padding(bantalan),
-                onKembali = { ruang = "beranda" },
+                onKembali = ::kembaliDariSubLayar,
             )
             "tentang" -> TampilanTentang(
                 Modifier.padding(bantalan),
-                onKembali = { tab = 3; ruang = "saya" },
+                onKembali = ::kembaliDariSubLayar,
             )
             else -> TampilanPengaturan(
                 Modifier.padding(bantalan),
-                bukaTentang = { ruang = "tentang" },
-                bukaNusantara = { ruang = "nusantara" },
+                bukaTentang = { bukaSubLayar("tentang", 3) },
+                bukaNusantara = { bukaSubLayar("nusantara", 3) },
             )
         }
     }

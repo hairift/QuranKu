@@ -1,6 +1,8 @@
 package id.nusantara.quran.fitur.topik
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,8 +50,8 @@ import id.nusantara.quran.domain.model.ModelTopik
 import id.nusantara.quran.inti.ui.tema.KeluargaHurufArab
 
 /**
- * Penjelajah topik: telusuri ayat berdasarkan kategori (akhlak,
- * keluarga, rezeki, dst) atau berdasarkan suasana hati pembaca.
+ * Penjelajah topik: telusuri ayat berdasarkan kategori kehidupan
+ * atau berdasarkan suasana hati pembaca dengan navigasi kembali bertingkat.
  */
 @Composable
 fun TampilanTopik(
@@ -67,18 +68,29 @@ fun TampilanTopik(
     var topikTerpilih by remember { mutableStateOf<ModelTopik?>(null) }
     val cacheAyat = remember { mutableStateMapOf<Pair<Int, Int>, ModelAyat?>() }
 
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    val mundurSatuTingkat: () -> Unit = {
+        when {
+            topikTerpilih != null -> topikTerpilih = null
+            kelompokTerpilih != null -> kelompokTerpilih = null
+            else -> onKembali()
+        }
+    }
+
+    BackHandler(enabled = topikTerpilih != null || kelompokTerpilih != null) {
+        mundurSatuTingkat()
+    }
+
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = {
-                when {
-                    topikTerpilih != null -> topikTerpilih = null
-                    kelompokTerpilih != null -> kelompokTerpilih = null
-                    else -> onKembali()
-                }
-            }) {
+            IconButton(onClick = mundurSatuTingkat) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali")
             }
             Column {
@@ -103,7 +115,6 @@ fun TampilanTopik(
         }
 
         when {
-            // Tingkat 3: daftar ayat dalam satu topik.
             topikTerpilih != null -> {
                 val topik = topikTerpilih!!
                 LazyColumn(
@@ -117,17 +128,18 @@ fun TampilanTopik(
                                 cacheAyat[surah to ayat] = model.ayatTunggal(surah, ayat)
                             }
                         }
-                        Card(
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { bukaAyat(surah, ayat) },
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(
-                                    "QS. ${model.namaSurah(surah)}: $ayat",
+                                    "QS. ${model.namaSurah(surah)} Ayat $ayat",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
@@ -142,7 +154,7 @@ fun TampilanTopik(
                                     )
                                     HorizontalDivider(
                                         modifier = Modifier.padding(vertical = 8.dp),
-                                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                                        color = MaterialTheme.colorScheme.outline,
                                     )
                                     Text(
                                         it.terjemahan,
@@ -156,7 +168,6 @@ fun TampilanTopik(
                 }
             }
 
-            // Tingkat 2: daftar topik dalam satu kelompok.
             kelompokTerpilih != null -> {
                 val kelompok = kelompokTerpilih!!
                 LazyColumn(
@@ -164,12 +175,13 @@ fun TampilanTopik(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(kelompok.topik, key = { it.judul }) { topik ->
-                        Card(
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { topikTerpilih = topik },
                             shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Row(
@@ -196,7 +208,6 @@ fun TampilanTopik(
                 }
             }
 
-            // Tingkat 1: daftar kelompok topik dengan pemilih mode.
             else -> {
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -225,15 +236,17 @@ fun TampilanTopik(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(kelompokAktif, key = { it.id }) { kelompok ->
                         Surface(
-                            modifier = Modifier.clickable { kelompokTerpilih = kelompok },
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { kelompokTerpilih = kelompok },
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Text(
                                 kelompok.judul,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                             )
                         }
@@ -244,12 +257,13 @@ fun TampilanTopik(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(kelompokAktif, key = { "kartu-${it.id}" }) { kelompok ->
-                        Card(
+                        Surface(
                             Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(18.dp))
                                 .clickable { kelompokTerpilih = kelompok },
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Row(
