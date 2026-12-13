@@ -399,7 +399,7 @@ fun TampilanPengaturan(
                             type = "text/plain"
                             putExtra(
                                 Intent.EXTRA_TEXT,
-                                "QuranKu — Al-Quran digital Nusantara gratis, tanpa iklan, dan bisa luring. " +
+                                "QuranKu: Al-Quran digital Nusantara gratis, tanpa iklan, dan bisa luring. " +
                                     "Unduh di: $TAUTAN_PLAY_STORE",
                             )
                         }

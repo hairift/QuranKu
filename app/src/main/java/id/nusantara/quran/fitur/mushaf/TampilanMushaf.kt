@@ -476,7 +476,7 @@ private fun PembacaAyat(
                                     color = EmasTerang,
                                 )
                                 Text(
-                                    "${surah.namaLatin} — ${surah.arti}",
+                                    "${surah.namaLatin} (${surah.arti})",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = Color.White,
                                     modifier = Modifier.padding(top = 4.dp),
@@ -524,7 +524,7 @@ private fun PembacaAyat(
                             Toast.makeText(konteks, "Ayat berhasil disalin", Toast.LENGTH_SHORT).show()
                         },
                         onBagikan = {
-                            val teks = "${butir.arab}\n\n\"${butir.terjemahan}\"\n— QS. ${surah.namaLatin} [${surah.nomor}]: ${butir.nomor}"
+                            val teks = "${butir.arab}\n\n\"${butir.terjemahan}\"\n(QS. ${surah.namaLatin} [${surah.nomor}]: ${butir.nomor})"
                             val niat = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, teks)

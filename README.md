@@ -1,10 +1,21 @@
-# QuranKu - Mushaf Digital Nusantara
+<div align="center">
 
-Aplikasi Al-Qur'an Android asli berbasis **Kotlin** dan **Jetpack Compose** yang dirancang luring penuh (*offline-first*), tanpa iklan, tanpa pelacak analitik, dan menggunakan **100% antarmuka berbahasa Indonesia**.
+<img src="assets/logo/quranku_transparan_full.png" width="360" alt="Logo QuranKu - Baca, Pahami, Amalkan" />
 
-Versi aplikasi: **1.4.0** (kode versi **5**)
+<br />
 
-![Tangkapan Layar Beranda dan Mushaf QuranKu v1.4.0](docs/foto/App01.jpeg)
+[![Versi 1.4.0](https://img.shields.io/badge/Versi-1.4.0_(Build_5)-0A6B4E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/hairift/QuranKu/releases/tag/v1.4.0)
+[![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Room Database](https://img.shields.io/badge/Room-Offline_First-054734?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
+[![Media3](https://img.shields.io/badge/Media3-Audio_5_Qari-158965?style=for-the-badge)](https://developer.android.com/media/media3)
+[![Android API](https://img.shields.io/badge/Android-API_24%2B-0A6B4E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/hairift/QuranKu/releases/tag/v1.4.0)
+
+# QuranKu (Mushaf Digital Nusantara)
+
+Aplikasi Al-Qur'an Android asli berbasis **Kotlin** dan **Jetpack Compose** yang dirancang luring penuh (*offline-first*), bebas iklan, tanpa pelacak analitik, serta menggunakan **100% antarmuka berbahasa Indonesia**.
+
+</div>
 
 ## Tampilan Antarmuka Utama
 
@@ -39,7 +50,7 @@ Daftar deskripsi lebih rinci tersedia di [Dokumentasi Foto Aplikasi](docs/FOTO-A
   - Ringkasan simetris *Terakhir Baca* dan *Sholat Berikutnya*, indikator progres **Target Tilawah Harian** yang dapat diatur oleh pengguna, grid **Layanan Utama 4x2** seragam, dan rak **Bacaan Unggulan**.
 - **Kompas Kiblat Presisi 8 Penjuru & Jadwal Sholat 518 Kota**
   - Piringan kompas vektor berpenanda 8 mata angin (U, TL, T, TG, S, BD, B, BL), jarum arah zamrud, ikon Baitullah Ka'bah di sudut tujuan, stabilisasi putaran sudut terpendek (`bedaSudutBertanda`), serta kalibrasi koordinat otomatis dari 518 kota di Indonesia maupun sensor lokasi GPS/Jaringan perangkat.
-  - Jadwal sholat 7 waktu harian (Imsak, Subuh, Terbit, Dzuhur, Ashar, Maghrib, Isya) dengan penanda waktu aktif berikutnya, penghitung mundur real-time, serta pengingat Azan dan Ayat Harian lengkap dengan izin notifikasi Android 13+.
+  - Jadwal sholat 7 waktu harian (Imsak, Subuh, Terbit, Dzuhur, Ashar, Maghrib, Isya) dengan penanda waktu aktif berikutnya, penghitung mundur waktu nyata, serta pengingat Azan dan Ayat Harian lengkap dengan izin notifikasi Android 13+.
 - **Pemutar Audio Murottal 5 Qari Internasional**
   - Pemutaran latar belakang berbasis Media3 `MediaSessionService` dengan pilihan **5 qari**: Misyari Rasyid Al-Afasy, Abdul Basit Abdus Samad, Abdurrahman As-Sudais, Sa'ud Asy-Syuraim, dan Ali Al-Hudzaifi, disertai indikator pemuatan dan penanganan kesalahan audio.
 - **Dzikir, Tasbih Digital & 99 Asmaul Husna**
@@ -50,7 +61,7 @@ Daftar deskripsi lebih rinci tersedia di [Dokumentasi Foto Aplikasi](docs/FOTO-A
   - Indeks tematik (*Doa, Solusi Hati, Adab, Dosa-Dosa Besar, Kisah Para Nabi*), **18 kajian Quran & Sains**, serta jelajah topik suasana hati.
 - **Personalisasi Tampilan, Cadangan JSON & Halaman Tentang Lengkap**
   - Palet **Putih Murni (`#FFFFFF`)** berpadu **Hijau Zamrud (`#0A6B4E`)** dengan dukungan Mode Gelap zamrud malam dan angka tabular (`tnum`).
-  - Pengaturan ukuran font Arab dan terjemahan, target ayat harian, ekspor-impor cadangan JSON lengkap (bookmark, catatan, riwayat baca, preferensi tampil terjemahan, dan target tilawah), serta layar **Tentang QuranKu** berisikan narasi aplikasi, tag layanan terstruktur, transparansi privasi, profil pengembang, dan sumber data terbuka.
+  - Pengaturan ukuran huruf Arab dan terjemahan, target ayat harian, ekspor-impor cadangan JSON lengkap (bookmark, catatan, riwayat baca, preferensi tampil terjemahan, dan target tilawah), serta layar **Tentang QuranKu** berisikan narasi aplikasi, tag layanan terstruktur, transparansi privasi, profil pengembang, dan sumber data terbuka.
 
 ## Dokumentasi & Arsitektur
 

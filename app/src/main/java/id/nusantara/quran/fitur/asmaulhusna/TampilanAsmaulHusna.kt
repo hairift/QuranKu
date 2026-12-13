@@ -231,7 +231,7 @@ fun TampilanAsmaulHusna(
                         }
                         Spacer(Modifier.width(8.dp))
                         TextButton(onClick = {
-                            val teksBagi = "${butir.arab}\n${butir.latin} — ${butir.arti}\n\n${butir.keterangan}\n(QuranKu Nusantara)"
+                            val teksBagi = "${butir.arab}\n${butir.latin} (${butir.arti})\n\n${butir.keterangan}\n(QuranKu Nusantara)"
                             val niat = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, teksBagi)
